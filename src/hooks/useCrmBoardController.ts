@@ -76,7 +76,7 @@ export function useCrmBoardController(funnel: 'Lead' | 'Negocio') {
             toast.success('Lead enriquecido com sucesso.');
         } catch (error) {
             clientLogger.error({ err: error }, 'Error enriching lead');
-            tlast.error(error instanceof Error ? error.message : 'Falha ao enriquecer o lead.');
+            toast.error(error instanceof Error ? error.message : 'Falha ao enriquecer o lead.');
         }
     }, [fetchLeads]);
 

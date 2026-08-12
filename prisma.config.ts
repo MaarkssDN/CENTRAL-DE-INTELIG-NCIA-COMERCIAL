@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { defineConfig } from '@prisma/config';
 
 // O Prisma CLI (migrate/generate) usa só este `url`, nunca o Pool/adapter de src/lib/prisma.ts.
