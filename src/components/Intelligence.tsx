@@ -3,12 +3,13 @@ import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import {
     Target, AlertCircle, RefreshCw, Copy, CheckCircle2, Mail, UserCheck, ShieldAlert, Phone,
     MessageCircle, Linkedin, PhoneMissed, Calculator, Search, X, Building2, User, Swords,
-    Sparkles, Zap, ChevronDown, Check, Bot, Activity, BrainCircuit, Fingerprint, Workflow
+    Sparkles, Zap, ChevronDown, Check, Activity, BrainCircuit, Fingerprint, Workflow
 } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Lead } from '../types';
 import { PIC_OPTIONS } from '../shared/constants/icp-options';
 import { AIPendingActions } from '../features/intelligence/components/AIPendingActions';
+import { CharacterAvatar } from './ui/CharacterAvatar';
 import { useBrandAccent } from '../hooks/useBrandAccent';
 import { useBrand } from '../contexts/BrandContext';
 import { clientLogger } from '../lib/clientLogger';
@@ -38,13 +39,12 @@ const ATLAS_COMPETITORS = ['RasterGR', 'Buonny', 'BRK Tecnologia', 'OpentechGR',
 const TONES = ['Consultivo', 'Provocativo', 'Relacional', 'Técnico'];
 const OBJECTIVES = ['Descoberta', 'Follow-up', 'Fechamento'];
 const ATLAS_PERSONAS = ['Dono / CEO', 'Diretor de Logística / Supply', 'Head / Gerente de GR (Risco)', 'TI / Compras'];
-const TOTALTRAC_PERSONAS = ['Dono / CEO', 'Gestor de Frota', 'Diretor de Operações / Logística', 'Segurança / SSMA', 'TI / Compras'];
 
 export function Intelligence() {
     const accent = useBrandAccent();
     const { activeBrand } = useBrand();
-    const suggestedCompetitors = activeBrand === 'atlasgr' ? ATLAS_COMPETITORS : [];
-    const personas = activeBrand === 'atlasgr' ? ATLAS_PERSONAS : TOTALTRAC_PERSONAS;
+    const suggestedCompetitors = ATLAS_COMPETITORS;
+    const personas = ATLAS_PERSONAS;
     const [activeTool, setActiveTool] = useState<ToolType>(null);
     const [isGenerating, setIsGenerating] = useState(false);
     const [result, setResult] = useState<string | null>(null);
@@ -63,7 +63,6 @@ export function Intelligence() {
     const [objective, setObjective] = useState('Descoberta');
     const [personaFallback, setPersonaFallback] = useState('Dono / CEO');
 
-    // UI States for custom dropdowns
     const [activeDropdown, setActiveDropdown] = useState<'tone' | 'objective' | 'persona' | null>(null);
 
     const resultRef = useRef<HTMLDivElement>(null);
@@ -176,11 +175,12 @@ export function Intelligence() {
                             animate={{ opacity: 1, x: 0 }}
                             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-brand mb-3"
                         >
+                            <CharacterAvatar character="aria" size="xs" state={isGenerating ? 'processing' : 'idle'} showStatusDot={false} />
                             <Sparkles className="w-4 h-4" />
-                            <span className="text-xs font-bold uppercase tracking-wider">Premium AI Suite</span>
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider">Aria • Orquestração & Cadências</span>
                         </motion.div>
-                        <h2 className="font-black text-4xl text-ink tracking-tight mb-2">{accent.brandName} <span className={`text-transparent bg-clip-text bg-gradient-to-r ${accent.gradient}`}>Outreach Intelligence</span></h2>
-                        <p className="text-ink-2 text-sm leading-relaxed max-w-md">O arsenal definitivo de IA Generativa. Ferramentas ultra-personalizadas alimentadas por algoritmos preditivos e dados em tempo real.</p>
+                        <h2 className="font-black font-display text-4xl text-[var(--color-heading-cyan)] tracking-tight mb-2">{accent.brandName} <span className={`text-transparent bg-clip-text bg-gradient-to-r ${accent.gradient}`}>Outreach Intelligence</span></h2>
+                        <p className="text-ink-2 text-sm leading-relaxed max-w-md">O arsenal definitivo de IA Generativa do Birth Hub 360°. Ferramentas ultra-personalizadas alimentadas pelos agentes Aria e Core em tempo real.</p>
                     </div>
 
                     {/* SELETOR DE LEAD PREMIUM */}
@@ -189,11 +189,11 @@ export function Intelligence() {
                             <motion.div 
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="p-4 rounded-2xl border border-brand/30 bg-gradient-to-br from-surface to-orange-50/30 shadow-[0_8px_30px_rgb(234,88,12,0.12)] relative overflow-hidden group"
+                                className="p-4 rounded-2xl border border-brand/30 bg-gradient-to-br from-surface to-brand/5 shadow-[0_8px_30px_rgba(0,212,255,0.12)] relative overflow-hidden group"
                             >
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-brand/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
                                 <div className="flex items-start gap-4 relative z-10">
-                                    <div className="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-orange-600 text-white flex items-center justify-center shadow-inner relative">
+                                    <div className="shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#0369A1] to-[#D91B7C] text-white flex items-center justify-center shadow-inner relative">
                                         <Building2 size={20} />
                                         <div className="absolute inset-0 rounded-xl border border-white/20"></div>
                                     </div>
@@ -220,7 +220,7 @@ export function Intelligence() {
                                                     type="button"
                                                     title={pic.desc}
                                                     onClick={() => handleSetPic(pic.value)}
-                                                    className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-md border transition-all ${selectedLead.pic === pic.value ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'bg-surface border-line text-ink-2 hover:border-indigo-300 hover:text-indigo-500'}`}
+                                                    className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-md border transition-all ${selectedLead.pic === pic.value ? 'bg-brand-active border-brand text-white shadow-md shadow-brand/20' : 'bg-surface border-line text-ink-2 hover:border-brand/50 hover:text-brand'}`}
                                                 >
                                                     {pic.label}
                                                 </button>
@@ -229,7 +229,7 @@ export function Intelligence() {
                                     </div>
                                     <button 
                                         onClick={() => setPickerOpen(true)} 
-                                        className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-2 text-ink-2 hover:bg-brand hover:text-white transition-colors shrink-0"
+                                        className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-2 text-ink-2 hover:bg-brand-active hover:text-white transition-colors shrink-0"
                                         title="Trocar Lead"
                                     >
                                         <RefreshCw size={14} />
@@ -239,9 +239,9 @@ export function Intelligence() {
                         ) : (
                             <button
                                 onClick={() => setPickerOpen(true)}
-                                className="w-full p-5 rounded-2xl border-2 border-dashed border-line hover:border-brand/60 hover:bg-orange-50/50 text-ink-2 hover:text-brand transition-all flex flex-col items-center justify-center gap-3 group"
+                                className="w-full p-5 rounded-2xl border-2 border-dashed border-line hover:border-brand/60 hover:bg-brand/5 text-ink-2 hover:text-brand transition-all flex flex-col items-center justify-center gap-3 group"
                             >
-                                <div className="w-10 h-10 rounded-full bg-surface-2 group-hover:bg-orange-100 flex items-center justify-center transition-colors">
+                                <div className="w-10 h-10 rounded-full bg-surface-2 group-hover:bg-brand/15 flex items-center justify-center transition-colors">
                                     <Search size={18} className="text-ink-2 group-hover:text-brand" />
                                 </div>
                                 <div className="text-center">
@@ -259,10 +259,10 @@ export function Intelligence() {
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
-                                className="absolute z-50 left-0 right-0 mt-2 p-4 border border-line/60 rounded-2xl bg-surface/80 backdrop-blur-xl shadow-2xl"
+                                className="absolute z-50 left-0 right-0 mt-2 p-4 border border-line/60 rounded-2xl bg-surface/90 backdrop-blur-xl shadow-2xl"
                             >
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-[10px] tracking-widest font-bold uppercase text-ink-2 flex items-center gap-1">
+                                    <span className="text-[10px] tracking-widest font-mono font-bold uppercase text-ink-2 flex items-center gap-1">
                                         <Fingerprint size={12} /> Selecionar Alvo
                                     </span>
                                     <button onClick={() => setPickerOpen(false)} className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-surface-2 text-ink-2"><X size={14} /></button>
@@ -286,7 +286,7 @@ export function Intelligence() {
                                         <button
                                             key={l.id}
                                             onClick={() => { setSelectedLead(l); setPickerOpen(false); setLeadQuery(''); }}
-                                            className="w-full text-left p-3 rounded-xl hover:bg-orange-50 flex items-center gap-3 transition-colors group border border-transparent hover:border-brand/20"
+                                            className="w-full text-left p-3 rounded-xl hover:bg-brand/10 flex items-center gap-3 transition-colors group border border-transparent hover:border-brand/20"
                                         >
                                             <div className="w-8 h-8 rounded-lg bg-surface-2 group-hover:bg-surface flex items-center justify-center shrink-0">
                                                 <Building2 size={14} className="text-ink-2 group-hover:text-brand" />
@@ -304,7 +304,7 @@ export function Intelligence() {
 
                     {/* PARÂMETROS DE NEURO-GERAÇÃO (Custom Dropdowns) */}
                     <div className="bg-surface p-5 rounded-2xl border border-line/60 shadow-sm relative z-40">
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-ink-2 mb-4 flex items-center gap-1.5">
+                        <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-ink-2 mb-4 flex items-center gap-1.5">
                             <BrainCircuit size={14} className="text-brand" /> Parâmetros Neurais
                         </h3>
 
@@ -329,7 +329,7 @@ export function Intelligence() {
                                                 <button
                                                     type="button"
                                                     key={t} onClick={() => { setTone(t); setActiveDropdown(null); }}
-                                                    className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-orange-50 hover:text-brand cursor-pointer flex justify-between items-center"
+                                                    className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-brand/10 hover:text-brand cursor-pointer flex justify-between items-center"
                                                 >
                                                     {t} {tone === t && <Check size={14} className="text-brand" />}
                                                 </button>
@@ -359,7 +359,7 @@ export function Intelligence() {
                                                 <button
                                                     type="button"
                                                     key={o} onClick={() => { setObjective(o); setActiveDropdown(null); }}
-                                                    className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-orange-50 hover:text-brand cursor-pointer flex justify-between items-center"
+                                                    className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-brand/10 hover:text-brand cursor-pointer flex justify-between items-center"
                                                 >
                                                     {o} {objective === o && <Check size={14} className="text-brand" />}
                                                 </button>
@@ -390,7 +390,7 @@ export function Intelligence() {
                                                     <button
                                                         type="button"
                                                         key={p} onClick={() => { setPersonaFallback(p); setActiveDropdown(null); }}
-                                                        className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-orange-50 hover:text-brand cursor-pointer flex justify-between items-center"
+                                                        className="w-full px-4 py-2.5 text-xs font-medium text-ink-2 hover:bg-brand/10 hover:text-brand cursor-pointer flex justify-between items-center"
                                                     >
                                                         {p} {personaFallback === p && <Check size={14} className="text-brand" />}
                                                     </button>
@@ -413,7 +413,7 @@ export function Intelligence() {
                                 className="absolute z-50 inset-x-0 mt-4 p-5 border border-brand/30 rounded-2xl bg-surface/90 backdrop-blur-2xl shadow-2xl shadow-brand/10"
                             >
                                 <div className="flex items-center justify-between mb-4">
-                                    <span className="text-[10px] tracking-widest font-black uppercase text-brand flex items-center gap-1.5">
+                                    <span className="text-[10px] tracking-widest font-mono font-bold uppercase text-brand flex items-center gap-1.5">
                                         <Swords size={14} /> {suggestedCompetitors.length ? 'Selecione o Concorrente' : 'Informe o Concorrente'}
                                     </span>
                                     <button onClick={() => { setCompetitorPickerOpen(false); setActiveTool(null); }} className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-surface-2 text-ink-2"><X size={14} /></button>
@@ -423,7 +423,7 @@ export function Intelligence() {
                                         <button
                                             key={c}
                                             onClick={() => { setCompetitor(c); handleGenerate('competitor_battlecard', c); }}
-                                            className="px-3 py-1.5 rounded-lg text-xs font-bold border border-line bg-surface text-ink-2 hover:border-brand hover:bg-brand hover:text-white transition-all shadow-sm"
+                                            className="px-3 py-1.5 rounded-lg text-xs font-bold border border-line bg-surface text-ink-2 hover:border-brand hover:bg-brand-active hover:text-white transition-all shadow-sm"
                                         >
                                             {c}
                                         </button>
@@ -440,7 +440,7 @@ export function Intelligence() {
                                     <button
                                         onClick={() => customCompetitor.trim() && handleGenerate('competitor_battlecard', customCompetitor.trim())}
                                         disabled={!customCompetitor.trim()}
-                                        className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold disabled:opacity-40 transition-colors shadow-md"
+                                        className="px-4 py-2.5 bg-brand-active hover:brightness-110 text-white rounded-xl text-xs font-bold disabled:opacity-40 transition-colors shadow-md"
                                     >
                                         Gerar Battlecard
                                     </button>
@@ -468,11 +468,10 @@ export function Intelligence() {
                                     onClick={() => handleGenerate(tool.id as ToolType)}
                                     className={`p-4 rounded-2xl border cursor-pointer transition-all duration-300 group flex flex-col justify-between h-[140px] relative overflow-hidden
                                         ${activeTool === tool.id
-                                            ? 'border-brand bg-gradient-to-br from-orange-50 to-surface shadow-lg shadow-brand/20 ring-1 ring-brand/50'
-                                            : 'border-line/60 bg-surface hover:border-brand/40 hover:shadow-xl hover:shadow-gray-200/50'
+                                            ? 'border-brand bg-gradient-to-br from-brand/10 to-surface shadow-lg shadow-brand/20 ring-1 ring-brand/50'
+                                            : 'border-line/60 bg-surface hover:border-brand/40 hover:shadow-xl'
                                         }`}
                                 >
-                                    {/* Efeito Glow Interno */}
                                     {activeTool === tool.id && (
                                         <div className="absolute inset-0 bg-gradient-to-br from-brand/5 to-transparent pointer-events-none"></div>
                                     )}
@@ -480,8 +479,8 @@ export function Intelligence() {
                                     <div className="flex items-start justify-between relative z-10">
                                         <div className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors
                                             ${activeTool === tool.id 
-                                                ? 'bg-gradient-to-br from-brand to-orange-500 text-white shadow-md' 
-                                                : 'bg-surface-2 border border-line text-ink-2 group-hover:bg-orange-50 group-hover:text-brand group-hover:border-orange-100'
+                                                ? 'bg-gradient-to-br from-[#0369A1] to-[#D91B7C] text-white shadow-md' 
+                                                : 'bg-surface-2 border border-line text-ink-2 group-hover:bg-brand/10 group-hover:text-brand group-hover:border-brand/30'
                                             }`}
                                         >
                                             <tool.icon size={18} />
@@ -492,8 +491,8 @@ export function Intelligence() {
                                     </div>
                                     
                                     <div className="relative z-10 mt-3">
-                                        <h3 className={`font-black text-sm mb-1 leading-tight transition-colors line-clamp-1
-                                            ${activeTool === tool.id ? 'text-brand' : 'text-ink group-hover:text-brand'}`}
+                                        <h3 className={`font-black font-display text-sm mb-1 leading-tight transition-colors line-clamp-1
+                                            ${activeTool === tool.id ? 'text-brand' : 'text-[var(--color-heading-cyan)] group-hover:text-brand'}`}
                                         >
                                             {tool.title}
                                         </h3>
@@ -507,23 +506,23 @@ export function Intelligence() {
 
                 {/* DIREITA: ÁREA DE OUTPUT / DISPLAY HOLOGRÁFICO */}
                 <div className="xl:col-span-7 flex flex-col" ref={resultRef}>
-                    <div className="bg-gray-900 rounded-[32px] h-full min-h-[700px] flex flex-col overflow-hidden shadow-2xl relative ring-1 ring-white/10 sticky top-24">
+                    <div className="bg-[#14141A] rounded-[32px] h-full min-h-[700px] flex flex-col overflow-hidden shadow-2xl relative ring-1 ring-[#22222E] sticky top-24">
                         {/* BACKGROUND GLOW */}
-                        <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand/20 rounded-full blur-[100px] pointer-events-none"></div>
-                        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+                        <div className="absolute -top-40 -right-40 w-96 h-96 bg-[#00D4FF]/15 rounded-full blur-[100px] pointer-events-none"></div>
+                        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-[#FF2D9B]/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-                        {/* Top Bar MacOS Style */}
-                        <div className="px-6 py-4 flex items-center justify-between border-b border-white/5 bg-black/20 backdrop-blur-md relative z-20">
+                        {/* Top Bar */}
+                        <div className="px-6 py-4 flex items-center justify-between border-b border-[#22222E] bg-[#0D0D0D]/60 backdrop-blur-md relative z-20">
                             <div className="flex items-center gap-2">
                                 <div className="w-3 h-3 rounded-full bg-rose-500/80"></div>
                                 <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
                                 <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
                             </div>
                             <div className="flex items-center gap-3">
-                                {isGenerating && <span className="text-[9px] font-bold uppercase tracking-widest text-brand animate-pulse">Sintetizando...</span>}
-                                <div className="px-3 py-1 bg-white/5 rounded-full border border-white/10 flex items-center gap-2">
-                                    <Bot size={12} className="text-gray-400" />
-                                    <span className="text-[10px] font-bold tracking-widest text-gray-300 uppercase">{accent.brandName} Engine v2.0</span>
+                                {isGenerating && <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#00D4FF] animate-pulse">Sintetizando...</span>}
+                                <div className="px-3 py-1 bg-[#1C1C26] rounded-full border border-[#2E2E3E] flex items-center gap-2">
+                                    <CharacterAvatar character="core" size="xs" state={isGenerating ? 'processing' : 'idle'} showStatusDot={false} />
+                                    <span className="text-[10px] font-mono font-bold tracking-widest text-gray-300 uppercase">{accent.brandName} Engine • Core</span>
                                 </div>
                             </div>
                         </div>
@@ -536,16 +535,13 @@ export function Intelligence() {
                                         initial={{ opacity: 0, scale: 0.8 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         transition={{ duration: 0.8, ease: "easeOut" }}
-                                        className="relative"
+                                        className="relative mb-6"
                                     >
-                                        <div className="absolute inset-0 bg-brand/20 blur-2xl rounded-full"></div>
-                                        <div className="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mb-6 relative z-10 backdrop-blur-sm shadow-2xl">
-                                            <BrainCircuit size={40} className="text-gray-400" />
-                                        </div>
+                                        <CharacterAvatar character="core" size="xl" state="idle" />
                                     </motion.div>
-                                    <h3 className="font-black text-3xl text-white mb-3 tracking-tight">Sistema em Standby</h3>
+                                    <h3 className="font-black font-display text-3xl text-[#00D4FF] mb-3 tracking-tight">Sistema em Standby</h3>
                                     <p className="font-medium text-sm text-gray-400 max-w-sm leading-relaxed">
-                                        O motor neural está aguardando. Selecione uma ferramenta tática no painel à esquerda para iniciar a síntese.
+                                        O motor neural Core está aguardando. Selecione uma ferramenta tática no painel à esquerda para iniciar a síntese.
                                     </p>
                                 </div>
                             )}
@@ -553,28 +549,26 @@ export function Intelligence() {
                             {isGenerating && (
                                 <div className="flex-1 flex flex-col items-center justify-center">
                                     <div className="relative flex items-center justify-center w-32 h-32 mb-8">
-                                        {/* Orbital Rings */}
                                         <motion.div 
                                             animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                                            className="absolute inset-0 border-t-2 border-r-2 border-brand/50 rounded-full"
+                                            className="absolute inset-0 border-t-2 border-r-2 border-[#00D4FF]/50 rounded-full"
                                         ></motion.div>
                                         <motion.div 
                                             animate={{ rotate: -360 }} transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                                            className="absolute inset-2 border-b-2 border-l-2 border-white/30 rounded-full"
+                                            className="absolute inset-2 border-b-2 border-l-2 border-[#FF2D9B]/40 rounded-full"
                                         ></motion.div>
-                                        <div className="absolute inset-4 bg-brand/10 rounded-full blur-md animate-pulse"></div>
-                                        <Zap size={32} className="text-brand relative z-10 animate-pulse" />
+                                        <div className="absolute inset-4 bg-[#00D4FF]/10 rounded-full blur-md animate-pulse"></div>
+                                        <Zap size={32} className="text-[#00D4FF] relative z-10 animate-pulse" />
                                     </div>
-                                    <h3 className="font-black text-2xl text-white mb-2 tracking-tight">Gerando Inteligência</h3>
-                                    <p className="font-bold text-xs uppercase tracking-[0.2em] text-brand">Processando algoritmos cognitivos...</p>
+                                    <h3 className="font-black font-display text-2xl text-[#00D4FF] mb-2 tracking-tight">Gerando Inteligência</h3>
+                                    <p className="font-bold font-mono text-xs uppercase tracking-[0.2em] text-[#8B7DFF]">Processando algoritmos cognitivos...</p>
                                     
-                                    {/* Progress Bar Fake */}
                                     <div className="w-48 h-1 bg-white/10 rounded-full mt-6 overflow-hidden">
                                         <motion.div 
                                             initial={{ width: 0 }} 
                                             animate={{ width: "100%" }} 
                                             transition={{ duration: 15 }} 
-                                            className="h-full bg-brand"
+                                            className="h-full bg-[#00D4FF]"
                                         />
                                     </div>
                                 </div>
@@ -588,16 +582,16 @@ export function Intelligence() {
                                 >
                                     <div className="flex justify-between items-end mb-6">
                                         <div>
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-brand mb-1 flex items-center gap-1.5">
+                                            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#00D4FF] mb-1 flex items-center gap-1.5">
                                                 <CheckCircle2 size={12} /> Síntese Concluída
                                             </p>
-                                            <h3 className="text-xl font-bold text-white">
+                                            <h3 className="text-xl font-bold font-display text-[#00D4FF]">
                                                 {activeTool === 'competitor_battlecard' && competitor ? `Battlecard: vs ${competitor}` : selectedLead ? `Output: ${selectedLead.company?.tradeName}` : 'Output Gerado'}
                                             </h3>
                                         </div>
                                         <button
                                             onClick={handleCopy}
-                                            className={`flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl transition-all ${
+                                            className={`flex items-center gap-2 text-xs font-mono font-bold px-4 py-2 rounded-xl transition-all ${
                                                 copied 
                                                 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                                                 : 'bg-white/10 text-white hover:bg-white/20 border border-white/5'
@@ -608,12 +602,11 @@ export function Intelligence() {
                                         </button>
                                     </div>
                                     
-                                    <div className="flex-1 bg-black/40 backdrop-blur-xl p-6 md:p-8 rounded-2xl border border-white/10 shadow-inner overflow-y-auto relative scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
-                                        {/* Decoration Corners */}
-                                        <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-brand/50 rounded-tl-lg"></div>
-                                        <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-brand/50 rounded-tr-lg"></div>
-                                        <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-brand/50 rounded-bl-lg"></div>
-                                        <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-brand/50 rounded-br-lg"></div>
+                                    <div className="flex-1 bg-black/40 backdrop-blur-xl p-6 md:p-8 rounded-2xl border border-[#22222E] shadow-inner overflow-y-auto relative scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+                                        <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#00D4FF]/50 rounded-tl-lg"></div>
+                                        <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#00D4FF]/50 rounded-tr-lg"></div>
+                                        <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#00D4FF]/50 rounded-bl-lg"></div>
+                                        <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#00D4FF]/50 rounded-br-lg"></div>
                                         
                                         <motion.div 
                                             initial={{ opacity: 0 }} 

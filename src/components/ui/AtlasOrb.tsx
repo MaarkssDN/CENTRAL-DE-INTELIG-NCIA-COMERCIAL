@@ -1,53 +1,40 @@
-import { useRef } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Float, Sparkles, Sphere, MeshDistortMaterial } from '@react-three/drei';
-import { useBrandAccent } from '../../hooks/useBrandAccent';
+import { motion } from 'framer-motion';
 
-
-function OrbCore() {
-  const { isAtlas } = useBrandAccent();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const materialRef = useRef<any>(null);
-
-  const color = isAtlas ? '#FF5618' : '#008FCE';
-  const emissive = isAtlas ? '#ff8c61' : '#93DBF2';
-
+export const AtlasOrb = ({ size = 40, isActive = false }: { size?: number; isActive?: boolean }) => {
   return (
-    <Float speed={2} rotationIntensity={1.5} floatIntensity={2}>
-      <Sphere args={[1, 64, 64]} scale={1.2}>
-        <MeshDistortMaterial
-          ref={materialRef}
-          color={color}
-          emissive={emissive}
-          emissiveIntensity={1}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-          metalness={0.8}
-          roughness={0.2}
-          distort={0.3}
-          speed={3}
-        />
-      </Sphere>
-      <Sparkles
-        count={50}
-        scale={3}
-        size={4}
-        speed={0.4}
-        opacity={0.8}
-        color={isAtlas ? '#FFB085' : '#93DBF2'}
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      <motion.div
+        animate={{
+          scale: isActive ? [1, 1.3, 1] : [1, 1.1, 1],
+          opacity: isActive ? [0.45, 0.85, 0.45] : [0.25, 0.45, 0.25],
+        }}
+        transition={{ duration: isActive ? 1.5 : 3, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute inset-0 rounded-full blur-md"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(0, 212, 255, 0.55) 0%, rgba(255, 45, 155, 0.35) 60%, transparent 100%)',
+        }}
       />
-    </Float>
-  );
-}
 
-export function AtlasOrb({ size = 150 }: { size?: number }) {
-  return (
-    <div style={{ width: size, height: size }}>
-      <Canvas camera={{ position: [0, 0, 4], fov: 45 }}>
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[10, 10, 5]} intensity={1.5} />
-        <OrbCore />
-      </Canvas>
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: isActive ? 3 : 8, repeat: Infinity, ease: 'linear' }}
+        className="absolute inset-0.5 rounded-full border border-dashed border-[#00D4FF]/65"
+      />
+
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{ duration: isActive ? 4 : 12, repeat: Infinity, ease: 'linear' }}
+        className="absolute inset-1.5 rounded-full border border-[#FFC107]/45"
+      />
+
+      <motion.div
+        animate={{ scale: isActive ? [0.92, 1.08, 0.92] : 1 }}
+        transition={{ duration: 1, repeat: Infinity }}
+        className="relative w-1/2 h-1/2 rounded-full bg-gradient-to-tr from-[#00D4FF] via-[#8B7DFF] to-[#FF2D9B] shadow-inner flex items-center justify-center overflow-hidden"
+      >
+        <div className="w-full h-full bg-[radial-gradient(circle_at_30%_30%,rgba(248,249,255,0.8),transparent)]" />
+      </motion.div>
     </div>
   );
-}
+};

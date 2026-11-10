@@ -4,10 +4,11 @@ import { Database, Landmark, Sparkles, Camera } from 'lucide-react';
 import { api } from '../../../lib/api';
 import type { CnpjLookupResult, FitScoreResult } from '../services/enrichment.service';
 import type { ProspectCandidate, ProspectCriteria, DiscoverResult } from '../services/prospecting.service';
-import { SEGMENTO_OPTIONS, TOTALTRAC_SEGMENTO_OPTIONS, QUANTIDADE_OPTIONS, ESTADO_OPTIONS } from '../../../shared/constants/icp-options';
+import { SEGMENTO_OPTIONS, QUANTIDADE_OPTIONS, ESTADO_OPTIONS } from '../../../shared/constants/icp-options';
 import { useBrand } from '../../../contexts/BrandContext';
 import { useBrandAccent } from '../../../hooks/useBrandAccent';
 import { GamificationWidget } from '../../../components/ui/GamificationWidget';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
 import { CnpjSearchPanel } from './prospecting-hub/CnpjSearchPanel';
 import { DiscoveryFilterPanel } from './prospecting-hub/DiscoveryFilterPanel';
 import { DiscoveryResultsPanel } from './prospecting-hub/DiscoveryResultsPanel';
@@ -18,7 +19,7 @@ export { DecisionMakerSearch } from './prospecting-hub/DecisionMakerSearch';
 type HubTab = 'cnpj' | 'discovery' | 'ocr';
 
 const ufMap: Record<string, string> = {
-    'Acre': 'AC', 'Alagoas': 'AL', 'Amapá': 'AP', 'Amazonas': 'AM', 'Bahia': 'BA', 'Ceará': 'CE', 'Distrito Federal': 'DF',
+    'Acre': 'AC', 'Alia': 'AL', 'Alagoas': 'AL', 'Amapá': 'AP', 'Amazonas': 'AM', 'Bahia': 'BA', 'Ceará': 'CE', 'Distrito Federal': 'DF',
     'Espírito Santo': 'ES', 'Goiás': 'GO', 'Maranhão': 'MA', 'Mato Grosso': 'MT', 'Mato Grosso do Sul': 'MS',
     'Minas Gerais': 'MG', 'Pará': 'PA', 'Paraíba': 'PB', 'Paraná': 'PR', 'Pernambuco': 'PE', 'Piauí': 'PI',
     'Rio de Janeiro': 'RJ', 'Rio Grande do Norte': 'RN', 'Rio Grande do Sul': 'RS', 'Rondônia': 'RO',
@@ -51,11 +52,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function ProspectingHub() {
-    const { activeBrand, brandInfo } = useBrand();
+    const { brandInfo } = useBrand();
     const accent = useBrandAccent();
     const [tab, setTab] = useState<HubTab>('cnpj');
 
-    const activeSegments = activeBrand === 'totaltrac' ? TOTALTRAC_SEGMENTO_OPTIONS : SEGMENTO_OPTIONS;
+    const activeSegments = SEGMENTO_OPTIONS;
 
     // --- CNPJ real lookup ---
     const [cnpjInput, setCnpjInput] = useState('');
@@ -136,7 +137,6 @@ export function ProspectingHub() {
         }
     };
     const bulkEnrich = async () => {
-        // Just call bulkSave but with autoEnrich = true
         if (selectedCandidates.size === 0 || isSavingBatch) return;
         setIsSavingBatch(true);
         try {
@@ -144,9 +144,6 @@ export function ProspectingHub() {
                 const candidate = candidates[idx];
                 const key = `discovery-${idx}`;
                 if (!promoted[key]) {
-                    // autoEnrich:true dispara a mesma cadeia de enriquecimento (CNPJ, domínio/e-mail,
-                    // Google Places, notícias, Apollo, icebreaker por IA) do botão "Enriquecer" de
-                    // lead/empresa — precisa da mesma folga de 60s do timeout padrão de 15s.
                     const result = await api.post<PromoteResult>('/api/prospecting/promote', {
                         tradeName: candidate.tradeName,
                         legalName: candidate.legalNameGuess,
@@ -193,7 +190,6 @@ export function ProspectingHub() {
     const [promotingKey, setPromotingKey] = useState<string | null>(null);
     const [promoted, setPromoted] = useState<Record<string, PromoteResult>>({});
 
-    // Batch save leads into list (autoEnrich: false for on-demand enrichment upon viewing)
     const saveAllCandidatesAsList = async () => {
         if (candidates.length === 0 || isSavingBatch) return;
         setIsSavingBatch(true);
@@ -210,7 +206,7 @@ export function ProspectingHub() {
                         size: candidate.size,
                         location: candidate.location,
                         source: `${brandInfo.name} Prospect List`,
-                        autoEnrich: false, // salva em lista sem enriquecer; o enriquecimento será feito ao entrar no lead
+                        autoEnrich: false,
                         linkedin: candidate.linkedinUrl,
                         phone: candidate.phone,
                         website: candidate.website,
@@ -226,7 +222,6 @@ export function ProspectingHub() {
         }
     };
 
-    // --- quick filter sobre os resultados já carregados ---
     const [resultFilter, setResultFilter] = useState('');
     const filteredCandidates = candidates
         .map((c, i) => ({ c, i }))
@@ -286,14 +281,11 @@ export function ProspectingHub() {
         URL.revokeObjectURL(url);
     };
 
-
     const handleCnpjLookup = async () => {
         setCnpjLoading(true);
         setCnpjError(null);
         setCnpjResult(null);
         try {
-            // A BrasilAPI (Receita Federal) faz retry interno (2 tentativas x 8s) quando está lenta —
-            // pode passar dos 15s padrão mesmo sem falhar de verdade.
             const result = await api.post<CnpjLookupResult>('/api/prospecting/enrich-cnpj', { cnpj: cnpjInput }, { timeoutMs: 30_000 });
             setCnpjResult(result);
         } catch (error) {
@@ -313,10 +305,6 @@ export function ProspectingHub() {
             setLoadingStepIdx((prev) => Math.min(prev + 1, loadingSteps.length - 1));
         }, 800);
         try {
-            // Busca real encadeia Google Places/Nominatim + Apollo (organizações e, opcionalmente,
-            // decisores) + heurísticas de CNPJ — o timeout padrão de 15s (pensado pra CRUD simples)
-            // matava a requisição no cliente antes do backend terminar, mesmo quando cada chamada
-            // individual (inclusive o Apollo) respondia rápido isoladamente.
             const result = await api.post<DiscoverResult>('/api/prospecting/discover', criteria, { timeoutMs: 45_000 });
             setCandidates(result.candidates);
             setApolloError(result.apolloError || null);
@@ -351,7 +339,7 @@ export function ProspectingHub() {
                 city: cnpjResult.data.city,
                 state: cnpjResult.data.state,
                 source: 'Busca por CNPJ (Receita Federal)',
-                autoEnrich: false, // Salvar como lead cru para economizar créditos; enriquecimento ocorre sob demanda no CRM
+                autoEnrich: false,
             });
             setPromoted((prev) => ({ ...prev, [key]: result }));
         } catch (error) {
@@ -362,10 +350,6 @@ export function ProspectingHub() {
     };
 
     const promoteCandidate = async (candidate: ProspectCandidate, idx: number) => {
-        // Defesa em profundidade: o botão individual já fica desabilitado durante uma promoção em
-        // massa (ver DiscoveryResultsPanel), mas um clique disparado antes do re-render aplicar o
-        // disabled ainda cairia aqui — sem este guard, isso duplicava a Company/Lead criada pela
-        // promoção em massa do mesmo candidato (check-then-act não atômico em promoteToCrm).
         if (isSavingBatch) return;
         const key = `discovery-${idx}`;
         setPromotingKey(key);
@@ -378,7 +362,7 @@ export function ProspectingHub() {
                 size: candidate.size,
                 location: candidate.location,
                 source: `${brandInfo.name} Prospect (OpenStreetMap / Apollo opcional)`,
-                autoEnrich: false, // Salvar como lead cru para economizar créditos
+                autoEnrich: false,
                 linkedin: candidate.linkedinUrl,
                 phone: candidate.phone,
                 website: candidate.website,
@@ -395,29 +379,34 @@ export function ProspectingHub() {
         <div className="flex-1 overflow-y-auto bg-transparent p-6 sm:p-8 font-sans">
             <div className="max-w-7xl mx-auto space-y-8">
                 <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-4 space-y-4">
-                    <h1 className="text-4xl font-black tracking-tight text-ink">
-                        {brandInfo.name} <span className={`text-transparent bg-clip-text bg-gradient-to-r ${accent.gradient}`}>Prospect</span> <Sparkles className={`inline-block ${accent.text} -mt-1 ml-1`} size={28} />
-                    </h1>
-                    <p className="text-ink-2 text-sm font-medium">Motor de enriquecimento autônomo com IA para capturar leads corporativos de altíssimo nível.</p>
+                    <div className="flex items-center gap-4">
+                        <CharacterAvatar character="nexus" size="lg" state={isSearching || cnpjLoading ? 'processing' : 'idle'} />
+                        <div>
+                            <h1 className="text-4xl font-black font-display tracking-tight text-[var(--color-heading-cyan)]">
+                                {brandInfo.name} <span className={`text-transparent bg-clip-text bg-gradient-to-r ${accent.gradient}`}>Prospect • Nexus</span> <Sparkles className={`inline-block ${accent.text} -mt-1 ml-1`} size={28} />
+                            </h1>
+                            <p className="text-ink-2 text-sm font-medium mt-1">Motor de enriquecimento autônomo com IA (Agente Nexus) para capturar leads corporativos de altíssimo nível.</p>
+                        </div>
+                    </div>
                     <GamificationWidget />
                 </motion.div>
 
                 <div className="flex gap-3 bg-surface backdrop-blur-xl p-2 rounded-2xl border border-line shadow-sm w-fit relative z-10">
                     <button
                         onClick={() => setTab('cnpj')}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-[2rem] font-bold text-sm transition-all duration-300 ${tab === 'cnpj' ? 'bg-gradient-to-br from-atlas-dark to-black text-white shadow-lg shadow-black/10 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${tab === 'cnpj' ? 'bg-brand-active text-white shadow-lg shadow-brand/20 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
                     >
                         <Landmark size={18} /> Busca Direta (CNPJ/Nome)
                     </button>
                     <button
                         onClick={() => setTab('discovery')}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${tab === 'discovery' ? 'bg-gradient-to-br from-brand to-[#ff6b3d] text-white shadow-lg shadow-brand/20 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${tab === 'discovery' ? 'bg-gradient-to-br from-[#0369A1] to-[#D91B7C] text-white shadow-lg shadow-brand/20 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
                     >
                         <Database size={18} /> Radar Discovery (Fontes abertas)
                     </button>
                     <button
                         onClick={() => setTab('ocr')}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${tab === 'ocr' ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/20 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${tab === 'ocr' ? 'bg-gradient-to-br from-[#8B7DFF] to-[#D91B7C] text-white shadow-lg shadow-[#8B7DFF]/20 scale-100' : 'text-ink-2 hover:bg-surface-2 hover:shadow-sm scale-95 hover:scale-100'}`}
                     >
                         <Camera size={18} /> Cadastrar por Foto (OCR)
                     </button>

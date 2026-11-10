@@ -18,7 +18,7 @@ export function CallSetup({
         <div className="bg-surface/80 backdrop-blur-xl rounded-[3rem] p-8 md:p-12 border border-line shadow-[0_20px_40px_rgba(0,0,0,0.03)] space-y-10">
             <div className="text-center space-y-3">
                 <h2 className="text-2xl md:text-3xl font-black text-ink flex items-center justify-center gap-3 tracking-tight">
-                    <PhoneCall className={`w-8 h-8 ${activeBrand === 'totaltrac' ? 'text-sky-500' : 'text-atlas-orange'}`} /> Setup da Ligação
+                    <PhoneCall className="w-8 h-8 text-atlas-orange" /> Setup da Ligação
                 </h2>
                 <p className="text-ink-2 text-base font-medium max-w-xl mx-auto">
                     Escolha quem você vai ligar e o nível de resistência. A IA atende a ligação e simula um comprador real por voz.
@@ -34,16 +34,14 @@ export function CallSetup({
                         onClick={() => setSelectedPersona(p.id)}
                         className={`p-6 md:p-8 rounded-[2rem] border-2 cursor-pointer transition-all duration-300 relative overflow-hidden flex flex-col justify-between ${
                             selectedPersona === p.id
-                                ? activeBrand === 'totaltrac'
-                                    ? 'border-sky-500 bg-sky-50/80 shadow-[0_10px_30px_rgba(2,132,199,0.15)]'
-                                    : 'border-orange-500 bg-orange-50/80 shadow-[0_10px_30px_rgba(249,115,22,0.15)]'
+                                ? 'border-orange-500 bg-orange-50/80 shadow-[0_10px_30px_rgba(249,115,22,0.15)]'
                                 : 'border-line hover:border-ink-2/30 bg-surface shadow-sm'
                         }`}
                     >
                         <div className="flex items-start justify-between mb-4">
                             <span className="font-black text-lg text-ink leading-tight pr-4">{p.label}</span>
                             {selectedPersona === p.id && (
-                                <CheckCircle2 className={`w-6 h-6 shrink-0 ${activeBrand === 'totaltrac' ? 'text-sky-600' : 'text-atlas-orange'}`} />
+                                <CheckCircle2 className="w-6 h-6 shrink-0 text-atlas-orange" />
                             )}
                         </div>
                         <p className="text-sm text-ink-2 leading-relaxed font-medium">{p.desc}</p>
@@ -72,9 +70,7 @@ export function CallSetup({
                 <button
                     onClick={onStart}
                     className={`w-full lg:w-auto px-10 py-4 rounded-[1.75rem] font-black text-white text-sm uppercase tracking-wider shadow-xl shadow-current/20 flex items-center justify-center gap-3 transition-transform hover:scale-105 ${
-                        activeBrand === 'totaltrac'
-                            ? 'bg-sky-600 hover:bg-sky-700'
-                            : 'bg-atlas-orange hover:bg-orange-600'
+                        'bg-atlas-orange hover:bg-orange-600'
                     }`}
                 >
                     <Phone className="w-5 h-5" /> Ligar Agora

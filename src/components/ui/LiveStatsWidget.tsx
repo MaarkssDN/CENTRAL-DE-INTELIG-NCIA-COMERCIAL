@@ -166,7 +166,7 @@ export function LiveStatsWidget() {
             </div>
             <div className="text-center">
               <p className="text-xs text-ink-2 font-medium">Valor no Pipeline</p>
-              <p className="text-lg font-black text-totaltrack-blue">
+              <p className="text-lg font-black text-brand">
                 {stats.pipelineValue != null && stats.pipelineValue > 0
                   ? `R$ ${(stats.pipelineValue / 1000).toFixed(0)}k`
                   : 'R$ —'}

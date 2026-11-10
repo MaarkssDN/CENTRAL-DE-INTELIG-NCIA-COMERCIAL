@@ -46,11 +46,11 @@ export const auth = betterAuth({
             try {
                 await sendEmail({
                     to: user.email,
-                    subject: "Redefinição de senha — Prospector Atlas",
+                    subject: "Redefinição de senha — Birth Hub 360°",
                     text: [
                         `Olá${user.name ? `, ${user.name}` : ""},`,
                         "",
-                        "Recebemos uma solicitação para redefinir a senha da sua conta no Prospector Atlas.",
+                        "Recebemos uma solicitação para redefinir a senha da sua conta no Birth Hub 360° (Revenue Intelligence OS).",
                         "",
                         `Clique no link abaixo para escolher uma nova senha (válido por 1 hora):`,
                         url,

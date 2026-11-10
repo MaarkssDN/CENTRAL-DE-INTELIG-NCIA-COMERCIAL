@@ -22,20 +22,35 @@ export function createWeeklyPdfReportWorker() {
             const dashData = await analyticsService.dashboard(orgId, 1); // Último mês
 
             const htmlContent = `
+                <!DOCTYPE html>
                 <html>
+                <head>
+                    <meta charset="utf-8">
+                    <title>Birth Hub 360° — Relatório Semanal de Vendas</title>
+                    <style>
+                        body { font-family: 'Inter', -apple-system, sans-serif; background: #0D0D0D; color: #F0F4F8; padding: 32px; }
+                        h1 { font-family: 'Sora', sans-serif; color: #00D4FF; font-size: 24px; margin-bottom: 8px; }
+                        h2 { font-family: 'Sora', sans-serif; color: #FF2D9B; font-size: 18px; margin-top: 24px; }
+                        ul { list-style: none; padding: 0; }
+                        li { padding: 6px 0; border-bottom: 1px solid #22222E; font-size: 14px; }
+                        .kpi { font-family: 'IBM Plex Mono', monospace; font-weight: bold; color: #FFC107; }
+                        .badge { font-size: 11px; font-weight: bold; background: rgba(0,212,255,0.15); color: #00D4FF; padding: 2px 8px; border-radius: 9999px; }
+                    </style>
+                </head>
                 <body>
+                    <span class="badge">Birth Hub 360° • Revenue Intelligence OS</span>
                     <h1>Relatório Semanal de Vendas</h1>
                     <h2>Visão Geral</h2>
                     <ul>
-                        <li>Novos Leads: ${dashData.overview.totalLeads}</li>
-                        <li>Convertidos: ${dashData.overview.closedThisMonth}</li>
-                        <li>Perdidos: ${dashData.overview.lostThisMonth}</li>
-                        <li>Taxa de Conversão: ${dashData.overview.conversionRate.toFixed(2)}%</li>
-                        <li>TMQ (Dias): ${dashData.tmqMetric ? dashData.tmqMetric.toFixed(2) : 'N/A'}</li>
+                        <li>Novos Leads: <span class="kpi">${dashData.overview.totalLeads}</span></li>
+                        <li>Convertidos: <span class="kpi">${dashData.overview.closedThisMonth}</span></li>
+                        <li>Perdidos: <span class="kpi">${dashData.overview.lostThisMonth}</span></li>
+                        <li>Taxa de Conversão: <span class="kpi">${dashData.overview.conversionRate.toFixed(2)}%</span></li>
+                        <li>TMQ (Dias): <span class="kpi">${dashData.tmqMetric ? dashData.tmqMetric.toFixed(2) : 'N/A'}</span></li>
                     </ul>
                     <h2>Performance de Agentes</h2>
                     <ul>
-                        ${dashData.performanceReport.slice(0, 5).map((a: any) => `<li>${a.agent} (${a.isAi ? 'IA' : 'Humano'}): ${a.leadsQualified} Qualificados</li>`).join('')}
+                        ${dashData.performanceReport.slice(0, 5).map((a: any) => `<li><strong>${a.agent}</strong> (${a.isAi ? 'Agente Sintético' : 'Humano'}): <span class="kpi">${a.leadsQualified}</span> Qualificados</li>`).join('')}
                     </ul>
                 </body>
                 </html>

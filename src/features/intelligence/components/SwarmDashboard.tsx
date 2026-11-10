@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Zap, ShieldAlert, Database, Wrench, Handshake, Loader2, Send, Square, CheckCircle2, AlertTriangle, Sparkles } from 'lucide-react';
+import { ShieldAlert, Loader2, Send, Square, CheckCircle2, Sparkles } from 'lucide-react';
 import { useBrandAccent } from '../../../hooks/useBrandAccent';
 import { SWARM_BRAND } from '../agents/swarm.constants';
 import { clientLogger } from '../../../lib/clientLogger';
+import { CharacterAvatar } from '@/components/ui/CharacterAvatar';
+import type { CharacterId } from '@/lib/characters';
 
 type SwarmAgent = 'supervisor' | 'sdr' | 'bdr' | 'closer' | 'crm' | 'ops';
 type SwarmEventType = 'routing' | 'agent_result' | 'agent_error' | 'final';
@@ -41,8 +43,6 @@ function createId() {
 export function SwarmDashboard() {
     const accent = useBrandAccent();
     const [mission, setMission] = useState('');
-    // Opcional: sem isto, o Agente SDR do enxame não tem como buscar o lead real no CRM e a
-    // qualificação sempre falha (ver sdrNode em supervisor.agent.ts — IA-003).
     const [leadId, setLeadId] = useState('');
     const [isExecuting, setIsExecuting] = useState(false);
     const [messages, setMessages] = useState<SwarmMessage[]>([]);
@@ -68,17 +68,10 @@ export function SwarmDashboard() {
         abortRef.current?.abort();
     };
 
-    // Qualquer bolha de agente ainda em 'thinking' (spinner girando) quando a missão é cancelada
-    // ou cai num erro de transporte precisa ser resolvida explicitamente — sem isto, o card do
-    // especialista ficava girando para sempre na tela, já que nenhum evento 'agent_result' chegaria
-    // para substituí-lo.
     const resolvePendingThinking = (text: string) => {
         setMessages(prev => prev.map(m => (m.status === 'thinking' ? { ...m, status: 'error', text } : m)));
     };
 
-    // O backend às vezes envia `data: <string JSON>` (ex.: a mensagem de erro em
-    // 'event: error\ndata: "Falha X"\n\n') em vez de `data: <objeto SwarmEvent>` — extrai o texto
-    // de forma segura nos dois casos em vez de assumir sempre um objeto.
     const parseSseErrorMessage = (dataStr: string): string => {
         try {
             const parsed = JSON.parse(dataStr);
@@ -97,8 +90,6 @@ export function SwarmDashboard() {
         setEngagedAgents(new Set());
         setStartedAt(Date.now());
         setElapsedMs(0);
-        // Feedback imediato: em vez de uma tela vazia até a primeira resposta do servidor chegar,
-        // já mostra que o Supervisor está trabalhando assim que a missão é enviada.
         setMessages([{
             id: 'routing-boot',
             agent: 'supervisor',
@@ -136,11 +127,6 @@ export function SwarmDashboard() {
             let buffer = '';
             let streamErrored = false;
 
-            // SSE agrupa cada evento num "frame" terminado em linha em branco (\n\n), com uma linha
-            // opcional `event: <nome>` e uma ou mais linhas `data: <conteúdo>`. O parser anterior lia
-            // linha a linha e só olhava para `data:`, então nunca sabia diferenciar um frame normal
-            // de um `event: error` mandado pelo backend — o erro chegava, mas nada na tela reagia a
-            // ele e o card do especialista em análise ficava girando para sempre.
             while (true) {
                 const { value, done } = await reader.read();
                 if (done) break;
@@ -191,8 +177,6 @@ export function SwarmDashboard() {
                 }
             }
 
-            // Rede de segurança: se a conexão encerrar sem um evento 'final' nem 'error' explícito
-            // (proxy derrubando a conexão, por exemplo), nenhum card deve ficar preso em "Processando...".
             if (!streamErrored) resolvePendingThinking('Sem resposta deste agente — a conexão foi encerrada antes da conclusão.');
 
             setIsExecuting(false);
@@ -236,9 +220,6 @@ export function SwarmDashboard() {
     const applyEvent = (event: SwarmEvent) => {
         setActiveStep(event.step);
 
-        // Resolve o placeholder de "Analisando a missão..." assim que o primeiro evento real do
-        // servidor chega — ele nunca é alvo de um agent_result (não é um especialista), então sem
-        // isto seu spinner giraria para sempre mesmo com a missão concluída com sucesso.
         setMessages(prev => prev.map(m => (m.id === 'routing-boot' && m.status === 'thinking' ? { ...m, status: 'done' } : m)));
 
         if (event.type === 'routing') {
@@ -311,66 +292,64 @@ export function SwarmDashboard() {
         }
     };
 
-    const getAgentIcon = (agent: string) => {
+    const getAgentCharacter = (agent: string): CharacterId => {
         switch (agent) {
-            case 'supervisor': return <ShieldAlert size={18} className={accent.text} />;
-            case 'sdr': return <Bot size={18} className="text-[#00C2FF]" />;
-            case 'bdr': return <Zap size={18} className="text-[#00FF9D]" />;
-            case 'closer': return <Handshake size={18} className="text-[#FF5CA8]" />;
-            case 'crm': return <Database size={18} className="text-[#B554FF]" />;
-            case 'ops': return <Wrench size={18} className="text-[#FFB020]" />;
-            default: return <Bot size={18} />;
+            case 'supervisor': return 'core';
+            case 'sdr': return 'nexus';
+            case 'bdr': return 'aria';
+            case 'closer': return 'vanguard';
+            case 'crm': return 'orbit';
+            case 'ops': return 'spark';
+            default: return 'core';
         }
     };
 
     const getAgentName = (agent: string) => {
         switch (agent) {
-            case 'supervisor': return 'Supervisor (Orquestrador)';
-            case 'sdr': return 'SDR Autônomo';
-            case 'bdr': return 'BDR (Outbound)';
-            case 'closer': return 'Closer Autônomo';
-            case 'crm': return 'Gestor de CRM';
-            case 'ops': return 'Agente de Operações';
-            default: return 'Agente';
+            case 'supervisor': return 'Core • Supervisor (Orquestrador)';
+            case 'sdr': return 'Nexus • SDR Autônomo';
+            case 'bdr': return 'Aria • BDR (Outbound)';
+            case 'closer': return 'Vanguard • Closer Autônomo';
+            case 'crm': return 'Orbit • Gestor de CRM';
+            case 'ops': return 'Spark • Agente de Operações';
+            default: return 'Core • Agente';
         }
     };
 
     const getAgentBg = (agent: string, status: SwarmMessage['status']) => {
         if (status === 'error') return 'bg-danger/10 border-danger/30 text-danger';
         switch (agent) {
-            case 'supervisor': return `${accent.bgSofter} ${accent.borderSoft} ${accent.textSoft}`;
-            case 'sdr': return 'bg-[#00C2FF]/[0.08] border-[#00C2FF]/20 text-[#00C2FF]';
-            case 'bdr': return 'bg-[#00FF9D]/[0.08] border-[#00FF9D]/20 text-[#00FF9D]';
-            case 'closer': return 'bg-[#FF5CA8]/[0.08] border-[#FF5CA8]/20 text-[#FF5CA8]';
-            case 'crm': return 'bg-[#B554FF]/[0.08] border-[#B554FF]/20 text-[#B554FF]';
-            case 'ops': return 'bg-[#FFB020]/[0.08] border-[#FFB020]/20 text-[#FFB020]';
-            default: return 'bg-white/5 border-white/10 text-white';
+            case 'supervisor': return 'bg-[#8B7DFF]/[0.08] border-[#8B7DFF]/25 text-[#8B7DFF]';
+            case 'sdr': return 'bg-[#00D4FF]/[0.08] border-[#00D4FF]/25 text-[#00D4FF]';
+            case 'bdr': return 'bg-[#FF2D9B]/[0.08] border-[#FF2D9B]/25 text-[#FF2D9B]';
+            case 'closer': return 'bg-[#FFC107]/[0.08] border-[#FFC107]/25 text-[#FFC107]';
+            case 'crm': return 'bg-[#00D4FF]/[0.08] border-[#00D4FF]/25 text-[#00D4FF]';
+            case 'ops': return 'bg-[#FFC107]/[0.08] border-[#FFC107]/25 text-[#FFC107]';
+            default: return 'bg-white/5 border-white/10 text-slate-200';
         }
     };
 
-    const pipelineAgents: { key: SwarmAgent; label: string }[] = [
-        { key: 'sdr', label: 'SDR' },
-        { key: 'bdr', label: 'BDR' },
-        { key: 'closer', label: 'CLOSER' },
-        { key: 'crm', label: 'CRM' },
-        { key: 'ops', label: 'OPS' },
+    const pipelineAgents: { key: SwarmAgent; label: string; character: CharacterId }[] = [
+        { key: 'sdr', label: 'NEXUS • SDR', character: 'nexus' },
+        { key: 'bdr', label: 'ARIA • BDR', character: 'aria' },
+        { key: 'closer', label: 'VANGUARD • CLOSER', character: 'vanguard' },
+        { key: 'crm', label: 'ORBIT • CRM', character: 'orbit' },
+        { key: 'ops', label: 'SPARK • OPS', character: 'spark' },
     ];
 
     return (
-        <div className="flex flex-col h-[750px] bg-[#0A0A0A] rounded-3xl border border-white/10 overflow-hidden shadow-2xl relative">
+        <div className="flex flex-col h-[750px] bg-[#0D0D0D] rounded-3xl border border-[#22222E] overflow-hidden shadow-2xl relative">
             {/* Efeitos Glow Premium de Fundo */}
             <div className={`absolute top-[-10%] left-[-10%] w-[50%] h-[50%] ${accent.blobA} rounded-full blur-[120px] pointer-events-none`} />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#00C2FF]/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#FF2D9B]/10 rounded-full blur-[120px] pointer-events-none" />
 
             {/* Cabeçalho */}
-            <div className="px-8 py-6 border-b border-white/10 bg-white/[0.02] backdrop-blur-xl flex items-center justify-between z-10 gap-4 flex-wrap">
+            <div className="px-8 py-6 border-b border-[#22222E] bg-[#14141A]/90 backdrop-blur-xl flex items-center justify-between z-10 gap-4 flex-wrap">
                 <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${accent.gradient} flex items-center justify-center text-white shadow-lg ${accent.glow}`}>
-                        <Zap size={24} fill="currentColor" />
-                    </div>
+                    <CharacterAvatar character="core" size="lg" state={isExecuting ? 'processing' : 'idle'} />
                     <div>
-                        <h2 className="text-xl text-white font-black tracking-tight">{SWARM_BRAND} Swarm</h2>
-                        <p className="text-gray-400 text-sm mt-0.5 font-medium">Orquestração Autônoma de Agentes Comerciais</p>
+                        <h2 className="text-xl text-[#00D4FF] font-black tracking-tight font-display">{SWARM_BRAND} Swarm</h2>
+                        <p className="text-gray-400 text-sm mt-0.5 font-medium">Orquestração Autônoma de Agentes Comerciais (Core, Nexus, Aria, Vanguard, Orbit e Spark)</p>
                     </div>
                 </div>
 
@@ -380,16 +359,17 @@ export function SwarmDashboard() {
                             {pipelineAgents.map((p) => (
                                 <div
                                     key={p.key}
-                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all ${
+                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-widest border transition-all flex items-center gap-1.5 ${
                                         engagedAgents.has(p.key)
                                             ? getAgentBg(p.key, 'done')
                                             : 'bg-white/5 border-white/10 text-gray-500'
                                     }`}
                                 >
+                                    <CharacterAvatar character={p.character} size="xs" state={engagedAgents.has(p.key) ? 'processing' : 'idle'} showStatusDot={false} />
                                     {p.label}
                                 </div>
                             ))}
-                            <span className="text-gray-500 text-[10px] font-bold uppercase tracking-widest ml-1">
+                            <span className="text-gray-500 text-[10px] font-mono font-bold uppercase tracking-widest ml-1">
                                 {(elapsedMs / 1000).toFixed(1)}s
                             </span>
                         </div>
@@ -398,26 +378,26 @@ export function SwarmDashboard() {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
                     </span>
-                    <span className="text-xs font-bold text-success uppercase tracking-widest">Enxame Online</span>
+                    <span className="text-xs font-mono font-bold text-success uppercase tracking-widest">Enxame Online</span>
                 </div>
             </div>
 
             {/* Área de Mensagens (Chat) */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar z-10">
                 {messages.length === 0 && !isExecuting && (
-                    <div className="h-full flex flex-col items-center justify-center text-center opacity-90">
-                        <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/10">
-                            <Bot size={32} className="text-gray-400" />
+                    <div className="h-full flex flex-col items-center justify-center text-center opacity-95">
+                        <div className="mb-6">
+                            <CharacterAvatar character="core" size="xl" state="idle" />
                         </div>
-                        <h3 className="text-white text-lg font-bold mb-2">Aguardando Missão</h3>
-                        <p className="text-gray-400 text-sm max-w-sm mb-6">Descreva o que os agentes devem fazer e eles se organizarão automaticamente para executar.</p>
+                        <h3 className="text-[#8B7DFF] text-lg font-bold mb-2 font-display">Aguardando Missão</h3>
+                        <p className="text-gray-400 text-sm max-w-sm mb-6">Descreva o que os agentes devem fazer e o enxame Birth Hub 360° se organizará automaticamente para executar.</p>
 
                         <div className="flex flex-col gap-2 max-w-lg w-full">
                             {MISSION_SUGGESTIONS.map((suggestion) => (
                                 <button
                                     key={suggestion}
                                     onClick={() => setMission(suggestion)}
-                                    className={`text-left text-xs text-gray-300 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 ${accent.hoverBorder} hover:bg-white/[0.06] transition-colors`}
+                                    className={`text-left text-xs text-gray-300 bg-[#14141A] border border-[#22222E] rounded-xl px-4 py-3 ${accent.hoverBorder} hover:bg-[#1C1C26] transition-colors`}
                                 >
                                     {suggestion}
                                 </button>
@@ -434,7 +414,7 @@ export function SwarmDashboard() {
                                     key={msg.id}
                                     initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-gray-500 ml-2"
+                                    className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-widest text-gray-500 ml-2"
                                 >
                                     {msg.status === 'thinking'
                                         ? <Loader2 size={12} className={`animate-spin ${accent.text}`} />
@@ -455,9 +435,9 @@ export function SwarmDashboard() {
                                     <div className={`p-6 rounded-2xl border-2 backdrop-blur-xl shadow-lg ${accent.borderSoft} bg-gradient-to-br from-white/[0.06] to-white/[0.01]`}>
                                         <div className="flex items-center gap-2 mb-3">
                                             <CheckCircle2 size={18} className={accent.text} />
-                                            <span className="font-black text-sm tracking-wide text-white uppercase">Síntese Final do Enxame</span>
+                                            <span className="font-black text-sm tracking-wide text-[#00D4FF] uppercase font-display">Síntese Final do Enxame</span>
                                         </div>
-                                        <p className="text-white/95 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+                                        <p className="text-slate-100 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
                                             {msg.text}
                                         </p>
                                     </div>
@@ -472,24 +452,24 @@ export function SwarmDashboard() {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 className={`flex gap-4 ${msg.agent === 'supervisor' ? 'ml-0 mr-12' : 'ml-12 mr-0'}`}
                             >
-                                <div className="w-12 h-12 rounded-xl bg-black/60 flex items-center justify-center shrink-0 border border-white/10 shadow-xl backdrop-blur-md">
-                                    {msg.status === 'thinking'
-                                        ? <Loader2 size={18} className="animate-spin text-gray-400" />
-                                        : msg.status === 'error'
-                                            ? <AlertTriangle size={18} className="text-danger" />
-                                            : getAgentIcon(msg.agent)}
+                                <div className="shrink-0">
+                                    <CharacterAvatar
+                                        character={getAgentCharacter(msg.agent)}
+                                        size="md"
+                                        state={msg.status === 'thinking' ? 'processing' : msg.status === 'error' ? 'error' : 'speaking'}
+                                    />
                                 </div>
                                 <div className={`p-5 rounded-2xl border backdrop-blur-xl shadow-lg flex-1 ${getAgentBg(msg.agent, msg.status)}`}>
                                     <div className="flex items-center justify-between mb-2">
-                                        <span className="font-bold text-sm tracking-wide">{getAgentName(msg.agent)}</span>
-                                        <span className="text-white/40 text-[10px] uppercase font-black tracking-widest">{msg.timestamp.toLocaleTimeString()}</span>
+                                        <span className="font-bold text-sm tracking-wide font-display">{getAgentName(msg.agent)}</span>
+                                        <span className="text-white/40 text-[10px] uppercase font-mono font-bold tracking-widest">{msg.timestamp.toLocaleTimeString()}</span>
                                     </div>
                                     {msg.status === 'thinking' ? (
                                         <div className="flex items-center gap-2 text-white/50 text-sm font-medium">
                                             <Loader2 size={14} className="animate-spin" /> Processando...
                                         </div>
                                     ) : (
-                                        <p className="text-white/90 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
+                                        <p className="text-slate-100 text-[15px] leading-relaxed font-medium whitespace-pre-wrap">
                                             {msg.text}
                                         </p>
                                     )}
@@ -501,14 +481,14 @@ export function SwarmDashboard() {
             </div>
 
             {/* Input Footer */}
-            <div className="p-6 bg-black/80 border-t border-white/10 backdrop-blur-2xl relative z-50">
+            <div className="p-6 bg-[#14141A]/95 border-t border-[#22222E] backdrop-blur-2xl relative z-50">
                 <div className="relative max-w-4xl mx-auto mb-3">
                     <input
                         type="text"
                         value={leadId}
                         onChange={(e) => setLeadId(e.target.value)}
                         placeholder="Lead ID (opcional) — necessário para o Agente SDR qualificar um lead real do CRM"
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white/80 text-[13px] font-medium focus:outline-none focus:ring-1 focus:bg-white/10 transition-all placeholder:text-gray-500 pointer-events-auto"
+                        className="w-full bg-[#1C1C26] border border-[#22222E] rounded-xl px-4 py-2.5 text-slate-200 text-[13px] font-medium focus:outline-none focus:ring-1 focus:border-[#00D4FF] transition-all placeholder:text-gray-500 pointer-events-auto"
                         disabled={isExecuting}
                     />
                 </div>
@@ -521,7 +501,7 @@ export function SwarmDashboard() {
                             if (e.key === 'Enter' && !isExecuting && mission.trim()) runSimulation();
                         }}
                         placeholder="O que você deseja que o Swarm faça? (Clique aqui para digitar)"
-                        className={`w-full bg-white/10 border border-white/20 rounded-2xl pl-6 pr-20 py-5 text-white text-[16px] font-medium focus:outline-none focus:ring-1 focus:bg-white/15 transition-all placeholder:text-gray-400 shadow-inner relative z-50 pointer-events-auto ${accent.isAtlas ? 'focus:border-atlas-orange focus:ring-atlas-orange/50' : 'focus:border-totaltrack-blue focus:ring-totaltrack-blue/50'}`}
+                        className="w-full bg-[#1C1C26] border border-[#2E2E3E] rounded-2xl pl-6 pr-20 py-5 text-slate-100 text-[16px] font-medium focus:outline-none focus:ring-1 focus:border-[#00D4FF] focus:ring-[#00D4FF]/50 transition-all placeholder:text-gray-400 shadow-inner relative z-50 pointer-events-auto"
                         disabled={isExecuting}
                     />
                     {isExecuting ? (
@@ -542,7 +522,7 @@ export function SwarmDashboard() {
                         </button>
                     )}
                 </div>
-                <p className="text-center text-gray-500 text-xs mt-4 font-bold uppercase tracking-widest flex items-center justify-center gap-1.5">
+                <p className="text-center text-gray-500 text-xs mt-4 font-mono font-bold uppercase tracking-widest flex items-center justify-center gap-1.5">
                     {isExecuting ? (
                         <>
                             <Sparkles size={12} className={accent.text} />

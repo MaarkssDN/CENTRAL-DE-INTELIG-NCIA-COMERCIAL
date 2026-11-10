@@ -69,17 +69,15 @@ type MethodologyResult =
     };
 
 export function SalesMethodologyStudio() {
-  const { activeBrand, brandInfo } = useBrand();
+  const { brandInfo } = useBrand();
   const [activeTab, setActiveTab] = useState<FrameworkType>('spin');
   const [form, setForm] = useState<MethodologyFormState>({
-    targetPersona: activeBrand === 'totaltrac' ? 'Diretor de Operações / Gestor de Frota' : 'Diretor de Logística / Head de GR',
-    companySegment: activeBrand === 'totaltrac' ? 'Transportadoras / Frotas corporativas' : 'Logística / Transporte de cargas',
+    targetPersona: 'Diretor de Logística / Head de GR',
+    companySegment: 'Logística / Transporte de cargas',
     icpSize: 'Mid-Market (50 a 500 colaboradores)',
     techStack: 'A confirmar durante a descoberta',
     solutionName: brandInfo.name,
-    mainPainPoint: activeBrand === 'totaltrac'
-      ? 'Baixa visibilidade sobre consumo, jornada e eventos da frota'
-      : 'Dificuldade de comprovar e auditar o cumprimento das regras de gerenciamento de risco',
+    mainPainPoint: 'Dificuldade de comprovar e auditar o cumprimento das regras de gerenciamento de risco',
     mainBenefit: 'Hipótese: reduzir trabalho manual e aumentar a previsibilidade operacional, sujeito a diagnóstico',
   });
 

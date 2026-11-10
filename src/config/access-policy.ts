@@ -6,6 +6,8 @@ export const AUTHORIZED_LOGIN_EMAILS = [
 export const AUTHORIZED_LOGIN_DOMAINS = [
   'atlasgr.com.br',
   'totaltrac.com.br',
+  'birthhub360.com',
+  'birthhub360.com.br',
 ] as const;
 
 export function normalizeLoginEmail(email: string): string {

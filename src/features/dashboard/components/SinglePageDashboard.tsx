@@ -1,4 +1,3 @@
-
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -7,7 +6,7 @@ import {
 } from 'lucide-react';
 import { ClockCalendarWidget } from '../../../components/ui/ClockCalendarWidget';
 import { LiveStatsWidget } from '../../../components/ui/LiveStatsWidget';
-import { useBrand } from '../../../contexts/BrandContext';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAnalytics, useActivities } from '../../../hooks/useDatabase';
 
@@ -30,16 +29,11 @@ function greeting() {
 
 export function SinglePageDashboard() {
     const navigate = useNavigate();
-    const { activeBrand } = useBrand();
     const { currentUser } = useAuth();
-    const isAtlas = activeBrand === 'atlasgr';
 
     const { data: stats, loading: statsLoading, error: statsError, refetch: refetchStats } = useAnalytics();
 
     const today = new Date().toISOString().split('T')[0];
-    // `to` é exclusivo em /api/activities (ver findRange em activity.service.ts) — passar a mesma
-    // data em from/to sempre falhava com 500 ("data inicial deve ser anterior à final"), então o
-    // widget "Agenda de hoje" nunca carregava nada. Amanhã aqui cobre o dia de hoje inteiro.
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
     const { activities: todayActivities, loading: agendaLoading, error: agendaError, refetch: refetchAgenda } = useActivities({ from: today, to: tomorrow, limit: 20 });
     const sortedAgenda = [...todayActivities].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -75,10 +69,13 @@ export function SinglePageDashboard() {
 
                 {/* Cabeçalho de saudação */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                    <div>
-                        <p className="text-[11px] font-black uppercase tracking-widest text-brand mb-1">{todayLabel}</p>
-                        <h1 className="text-2xl font-black text-ink">{greeting()}, {currentUser?.name?.split(' ')[0] || 'Usuário'}</h1>
-                        <p className="text-sm text-ink-2 mt-1">Resumo da operação {isAtlas ? 'AtlasGR' : 'Total Trac'} de hoje.</p>
+                    <div className="flex items-center gap-4">
+                        <CharacterAvatar character="vanguard" size="lg" state="idle" />
+                        <div>
+                            <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-brand mb-1">{todayLabel}</p>
+                            <h1 className="text-2xl font-black font-display text-[var(--color-heading-cyan)]">{greeting()}, {currentUser?.name?.split(' ')[0] || 'Usuário'}</h1>
+                            <p className="text-sm text-ink-2 mt-1">Resumo da operação Birth Hub 360° • Revenue Intelligence de hoje.</p>
+                        </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
@@ -122,7 +119,7 @@ export function SinglePageDashboard() {
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="p-2 rounded-xl bg-soft text-brand">{kpi.icon}</div>
                                 </div>
-                                <p className="text-xl font-black text-ink">{statsLoading ? '—' : kpi.value}</p>
+                                <p className="text-xl font-black font-mono text-ink tabular-nums">{statsLoading ? '—' : kpi.value}</p>
                                 <p className="text-[11px] font-semibold text-ink-2 mt-1 uppercase tracking-wide">{kpi.label}</p>
                             </motion.div>
                         ))}
@@ -132,7 +129,7 @@ export function SinglePageDashboard() {
                 {/* Agenda de hoje */}
                 <div className="p-6 rounded-card-lg border border-line bg-surface shadow-card">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-black text-ink">Agenda de hoje</h3>
+                        <h3 className="text-sm font-black font-display text-[var(--color-heading-cyan)]">Agenda de hoje</h3>
                         <button
                             onClick={() => navigate('/app/activities')}
                             className="text-xs font-bold text-brand hover:underline cursor-pointer"
@@ -166,7 +163,7 @@ export function SinglePageDashboard() {
                                         {TYPE_ICONS[a.type?.toLowerCase()] ?? <ActivityIcon className="w-4 h-4" />}
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-xs font-black text-ink-2">{a.time || '—'}</p>
+                                        <p className="text-xs font-mono font-bold text-ink-2">{a.time || '—'}</p>
                                         <p className="text-sm font-bold text-ink truncate">{a.type}{a.owner ? ` · ${a.owner}` : ''}</p>
                                         {a.observations && (
                                             <p className="text-xs text-ink-2 mt-0.5 line-clamp-2">{a.observations}</p>

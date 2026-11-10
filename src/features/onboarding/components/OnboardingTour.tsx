@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AtlasOrb } from '../../../components/ui/AtlasOrb';
 import { Button } from '../../../components/ui/Button';
-import { useBrandAccent } from '../../../hooks/useBrandAccent';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { SoundFX } from '../../../lib/soundEffects';
 import { ChevronRight, X } from 'lucide-react';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
+import type { CharacterId } from '../../../lib/characters';
 
 type TourStep = {
   id: number;
+  character: CharacterId;
+  title: string;
   message: string;
   position: 'center' | 'top-right' | 'bottom-center' | 'left-center';
 };
@@ -16,40 +18,49 @@ type TourStep = {
 const steps: TourStep[] = [
   {
     id: 1,
-    message: "Olá! Bem-vindo à nossa plataforma B2B. Eu sou a Inteligência Artificial do sistema. Estou aqui para ajudar você a dominar a prospecção.",
+    character: 'core',
+    title: 'Core · Mente Principal IA',
+    message:
+      'Olá! Bem-vindo ao Birth Hub 360° — Sistema Operacional de Revenue Intelligence. Eu sou o Core, orquestrador cognitivo da plataforma.',
     position: 'center',
   },
   {
     id: 2,
-    message: "Aqui na página inicial, você deve escolher em qual operação deseja trabalhar: AtlasGR ou Total Trac. Cada uma tem ferramentas e identidades próprias.",
+    character: 'orbit',
+    title: 'Orbit & Nexus · CRM & Prospecção',
+    message:
+      'No Birth Hub 360° você conta com inteligência de prospecção B2B (Nexus), gestão de pipeline 360° (Orbit) e dados enriquecidos de decisores.',
     position: 'left-center',
   },
   {
     id: 3,
-    message: "Na parte inferior, você sempre terá acesso ao 'Dock de Inteligências'. Lá estão nossas ferramentas avançadas, como o Copilot e o simulador de Roleplay.",
+    character: 'echo',
+    title: 'Echo & Aria · Voz & Cadências',
+    message:
+      'Na barra inferior e no menu lateral, você acessa o Copiloto IA, o simulador de Roleplay por voz (Echo) e as matrizes de cadência (Aria).',
     position: 'bottom-center',
   },
   {
     id: 4,
-    message: "Tudo pronto! Se precisar de mim, estarei sempre no canto inferior. Vamos começar a vender!",
+    character: 'vanguard',
+    title: 'Vanguard · Aceleração de Receita',
+    message:
+      'Tudo pronto! Os 9 agentes sintéticos do Birth Hub 360° estão a postos para acelerar suas metas comerciais.',
     position: 'center',
-  }
+  },
 ];
 
 export function OnboardingTour() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
-  const { isAtlas } = useBrandAccent();
   const { theme } = useTheme();
 
   useEffect(() => {
-    // Check if user has already seen the tour
     const hasSeen = localStorage.getItem('@prospector:has_seen_tour');
     if (!hasSeen) {
-      // Delay before starting the tour
       const timer = setTimeout(() => {
         setIsVisible(true);
-        SoundFX.playSuccess(); // small chime
+        SoundFX.playSuccess();
       }, 1500);
       return () => clearTimeout(timer);
     }
@@ -59,7 +70,7 @@ export function OnboardingTour() {
   const handleNext = () => {
     SoundFX.playClick();
     if (currentStep < steps.length - 1) {
-      setCurrentStep(prev => prev + 1);
+      setCurrentStep((prev) => prev + 1);
     } else {
       handleClose();
     }
@@ -74,27 +85,30 @@ export function OnboardingTour() {
 
   const step = steps[currentStep];
 
-  // Helper to map position to CSS classes
   const getPositionClasses = (pos: string) => {
     switch (pos) {
-      case 'center': return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
-      case 'left-center': return 'top-1/2 left-32 -translate-y-1/2';
-      case 'top-right': return 'top-20 right-20';
-      case 'bottom-center': return 'bottom-32 left-1/2 -translate-x-1/2';
-      default: return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
+      case 'center':
+        return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
+      case 'left-center':
+        return 'top-1/2 left-32 -translate-y-1/2';
+      case 'top-right':
+        return 'top-20 right-20';
+      case 'bottom-center':
+        return 'bottom-32 left-1/2 -translate-x-1/2';
+      default:
+        return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 pointer-events-none">
-      {/* Dark overlay just for step 1 to focus attention */}
       <AnimatePresence>
         {currentStep === 0 && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-auto"
+            className="absolute inset-0 bg-black/55 backdrop-blur-sm pointer-events-auto"
           />
         )}
       </AnimatePresence>
@@ -104,13 +118,11 @@ export function OnboardingTour() {
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0, opacity: 0 }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         className={`absolute flex flex-col items-center pointer-events-auto ${getPositionClasses(step.position)}`}
       >
-        <div className="relative mb-6">
-          <AtlasOrb size={180} />
-          {/* Pulsing indicator behind the orb */}
-          <div className={`absolute inset-0 rounded-full animate-ping opacity-20 ${isAtlas ? 'bg-atlas-orange' : 'bg-totaltrack-blue'}`} />
+        <div className="relative mb-5">
+          <CharacterAvatar character={step.character} state="speaking" size="xl" showStatusDot />
         </div>
 
         <motion.div
@@ -119,31 +131,28 @@ export function OnboardingTour() {
           animate={{ opacity: 1, y: 0 }}
           className={`backdrop-blur-xl border p-6 rounded-3xl shadow-2xl max-w-sm flex flex-col items-center text-center relative overflow-hidden ${
             theme === 'light'
-              ? 'bg-white/70 border-white/50 text-slate-800'
-              : 'bg-slate-900/80 border-white/10 text-white'
+              ? 'bg-white/95 border-slate-200 text-slate-800'
+              : 'bg-[#14141A]/95 border-white/15 text-[#F8F9FF]'
           }`}
         >
-          {/* Subtle glow inside tooltip */}
-          <div className={`absolute top-0 inset-x-0 h-1 ${isAtlas ? 'bg-gradient-to-r from-atlas-orange/0 via-atlas-orange to-atlas-orange/0' : 'bg-gradient-to-r from-totaltrack-blue/0 via-totaltrack-blue to-totaltrack-blue/0'}`} />
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#00D4FF] via-[#FF2D9B] to-[#FFC107]" />
 
-          <p className="text-base font-semibold leading-relaxed mb-6">
-            {step.message}
-          </p>
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand mb-2">
+            {step.title}
+          </span>
 
-          <div className="flex w-full justify-between items-center mt-2">
+          <p className="text-sm font-medium leading-relaxed mb-6">{step.message}</p>
+
+          <div className="flex w-full justify-between items-center mt-1">
             <button
               onClick={handleClose}
-              className={`text-xs font-semibold transition-colors flex items-center gap-1 ${
-                theme === 'light' ? 'text-slate-500 hover:text-slate-800' : 'text-white/50 hover:text-white'
-              }`}
+              className="text-xs font-mono font-semibold text-ink-2 hover:text-ink transition-colors flex items-center gap-1 cursor-pointer"
             >
               <X size={14} /> Pular Tour
             </button>
-            <Button
-              onClick={handleNext}
-              className={`${isAtlas ? 'bg-atlas-orange hover:bg-orange-600' : 'bg-totaltrack-blue hover:bg-sky-600'} text-white shadow-lg`}
-            >
-              {currentStep === steps.length - 1 ? 'Começar' : 'Avançar'} <ChevronRight size={16} className="ml-1" />
+            <Button onClick={handleNext} className="bg-brand-active hover:opacity-95 text-white shadow-lg">
+              {currentStep === steps.length - 1 ? 'Começar' : 'Avançar'}{' '}
+              <ChevronRight size={16} className="ml-1" />
             </Button>
           </div>
         </motion.div>

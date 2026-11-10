@@ -19,21 +19,17 @@ export const copywriterTool = tool(
         try {
             logger.info({ leadId: args.leadId }, 'Gerando template de cold email via IA');
 
-            // Uma lógica simplificada para estruturar um Cold Email. 
-            // Em uma evolução, poderia usar a própria LLM para escrever em sub-agentes, 
-            // mas o SDR já tem contexto, ele só precisa chamar e formatar.
             const subject = `Ideia para otimizar ${args.icpPainPoint}`;
-            const body = `Olá, tudo bem?\n\nSabemos que, como ${args.targetRole}, um dos maiores desafios atuais é lidar com ${args.icpPainPoint}. Na AtlasGR, temos ajudado empresas similares a mitigar exatamente isso com tecnologia de ponta.\n\nFaz sentido agendarmos 10 minutos na próxima semana para trocarmos uma ideia sobre como isso impacta sua operação?`;
+            const body = `Olá, tudo bem?\n\nSabemos que, como ${args.targetRole}, um dos maiores desafios atuais é lidar com ${args.icpPainPoint}. No Birth Hub 360°, temos ajudado empresas similares a mitigar exatamente isso com tecnologia de ponta e inteligência preditiva.\n\nFaz sentido agendarmos 10 minutos na próxima semana para trocarmos uma ideia sobre como isso impacta sua operação?`;
             
             const finalCopy = `Assunto: ${subject}\n\n${body}`;
 
             // Salva como uma nota interna para o SDR usar depois
             await prisma.note.create({
                 data: {
-                    content: `[Gerado por IA] Sugestão de Cold Email:\n\n${finalCopy}`,
-                    type: 'internal',
+                    content: `[Gerado por IA • Aria] Sugestão de Cold Email:\n\n${finalCopy}`,
+                    author: 'Aria • AI Copywriter',
                     leadId: args.leadId,
-                    organizationId,
                 }
             });
 

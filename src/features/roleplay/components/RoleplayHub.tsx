@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { PhoneCall } from 'lucide-react';
 import { useBrand } from '../../../contexts/BrandContext';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
 import { api } from '../../../lib/api';
 import { QUALIFICATION_CRITERIA, OBJECTIONS_DATA } from '../../chatbook/components/chatbook-hub/playbookData';
 import { CallSetup } from './roleplay-hub/CallSetup';
@@ -38,13 +39,7 @@ export function RoleplayHub() {
         { id: 'comprador_pme', label: 'Dono / CEO de Transportadora', desc: 'Pouco tempo, focado em custo-benefício e facilidade de implantação.' }
     ];
 
-    const personasTotaltrack = [
-        { id: 'gestor_frota', label: 'Gestor de Frotas (Transportadora)', desc: 'Preocupado com consumo de combustível, manutenção e jammers.' },
-        { id: 'diretor_operacoes', label: 'Diretor de Operações Logísticas', desc: 'Busca telemetria CAN real, videotelemetria e controle de jornada.' },
-        { id: 'gerente_rh', label: 'Gerente de RH / Passivo Trabalhista', desc: 'Interessado no Total Jornada para cumprir legislação e evitar horas extras.' }
-    ];
-
-    const currentPersonas = activeBrand === 'totaltrac' ? personasTotaltrack : personasAtlas;
+    const currentPersonas = personasAtlas;
 
     useEffect(() => {
         let interval: ReturnType<typeof setInterval> | undefined;
@@ -63,16 +58,17 @@ export function RoleplayHub() {
     useEffect(() => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
-            recognitionRef.current = new SpeechRecognition();
-            recognitionRef.current.continuous = false;
-            recognitionRef.current.lang = 'pt-BR';
-            recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
+            const instance = new SpeechRecognition();
+            instance.continuous = false;
+            instance.lang = 'pt-BR';
+            instance.onresult = (event: SpeechRecognitionEventLike) => {
                 const transcript = event.results[0][0].transcript;
                 setInputMessage(transcript);
                 setIsListening(false);
             };
-            recognitionRef.current.onerror = () => setIsListening(false);
-            recognitionRef.current.onend = () => setIsListening(false);
+            instance.onerror = () => setIsListening(false);
+            instance.onend = () => setIsListening(false);
+            recognitionRef.current = instance;
         }
     }, []);
 
@@ -119,9 +115,7 @@ export function RoleplayHub() {
         setTurnEvaluations([]);
         setCallDuration(0);
 
-        const initialGreeting = activeBrand === 'totaltrac'
-            ? 'Alô? Aqui é da frota. Recebi seu contato sobre soluções de rastreamento e telemetria. O que exatamente a TotalTrac oferece que é diferente do mercado?'
-            : 'Alô? Recebi seu contato sobre a plataforma AtlasGR. Nossa operação já trabalha com Gerenciamento de Risco. Por que deveríamos conversar?';
+        const initialGreeting = 'Alô? Recebi seu contato sobre a plataforma Birth Hub 360°. Nossa operação já trabalha com Gerenciamento de Risco e Telemetria. Por que deveríamos conversar?';
 
         setMessages([{
             id: '1',
@@ -158,13 +152,13 @@ export function RoleplayHub() {
             persona: currentPersonas.find((item) => item.id === selectedPersona),
             qualificationCriteria: QUALIFICATION_CRITERIA.map((item) => ({
                 category: item.category,
-                criteria: activeBrand === 'totaltrac' ? item.totaltrac : item.atlas,
-                question: activeBrand === 'totaltrac' ? item.spinQuestionTotaltrac : item.spinQuestionAtlas,
+                criteria: item.atlas,
+                question: item.spinQuestionAtlas,
             })),
             objections: OBJECTIONS_DATA.map((item) => ({
                 title: item.title,
                 technique: item.technique,
-                guidance: activeBrand === 'totaltrac' ? item.bestResponseTotaltrac : item.bestResponseAtlas,
+                guidance: item.bestResponseAtlas,
             })),
         });
 
@@ -243,8 +237,8 @@ export function RoleplayHub() {
 
     return (
         <div className="flex-1 overflow-y-auto bg-transparent p-4 md:p-8 flex flex-col items-center relative overflow-hidden transition-colors duration-1000">
-            <div className="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-orange-400/10 blur-[120px] pointer-events-none" />
-            <div className="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-400/10 blur-[120px] pointer-events-none" />
+            <div className="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-[#00D4FF]/10 blur-[120px] pointer-events-none" />
+            <div className="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-[#FF2D9B]/10 blur-[120px] pointer-events-none" />
 
             <div className="w-full max-w-4xl space-y-12 pb-24 relative z-10">
                 <motion.div
@@ -254,14 +248,19 @@ export function RoleplayHub() {
                 >
                     <div className="absolute inset-0 bg-gradient-to-b from-surface/50 to-transparent pointer-events-none" />
                     <div className="relative z-10 flex flex-col items-center gap-5">
-                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${brandInfo.badgeBg} border-current/20`}>
-                            {brandInfo.badgeText}
+                        <CharacterAvatar
+                            character="echo"
+                            size="lg"
+                            state={callActive ? (botSpeaking ? 'speaking' : isListening ? 'listening' : 'processing') : 'idle'}
+                        />
+                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest border shadow-sm ${brandInfo.badgeBg} border-current/20`}>
+                            {brandInfo.badgeText} • Echo Voice Simulator
                         </span>
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-ink tracking-tight flex items-center gap-3">
-                            <PhoneCall className={activeBrand === 'totaltrac' ? 'text-sky-500' : 'text-atlas-orange'} size={40} /> Roleplay
+                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black font-display text-[var(--color-heading-cyan)] tracking-tight flex items-center gap-3">
+                            <PhoneCall className="text-[#00D4FF]" size={40} /> Roleplay Comercial
                         </h1>
                         <p className="text-ink-2 text-base md:text-lg font-medium max-w-xl">
-                            Simule uma ligação real de vendas por voz para {brandInfo.name} e receba uma nota + dicas de melhoria ao final.
+                            Simule uma ligação real de vendas por voz para {brandInfo.name} com o agente Echo e receba uma nota + dicas de melhoria ao final.
                         </p>
                     </div>
                 </motion.div>

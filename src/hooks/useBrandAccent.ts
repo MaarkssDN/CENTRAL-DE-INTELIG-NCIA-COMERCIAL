@@ -1,33 +1,43 @@
 import { useBrand } from '../contexts/BrandContext';
 
-/**
- * Classes Tailwind condicionadas à marca ativa (AtlasGR = laranja, TotalTrac = azul).
- * Usado pelas ferramentas dentro de IntelligenceHub que antes tinham cores roxo/rosa
- * fixas (herdadas de um nome de produto antigo, "Nexus") sem nenhuma relação com a
- * identidade visual de nenhuma das duas empresas.
- */
 export function useBrandAccent() {
-    const { activeBrand } = useBrand();
-    const isAtlas = activeBrand === 'atlasgr';
+  const { activeBrand, brandInfo } = useBrand();
+  const isAtlas = activeBrand === 'atlasgr';
+  const isTotal = activeBrand === 'totaltrac';
 
-    return {
-        isAtlas,
-        brandName: isAtlas ? 'Atlas' : 'Total Trac',
-        text: isAtlas ? 'text-atlas-orange' : 'text-totaltrack-blue',
-        textSoft: isAtlas ? 'text-orange-300' : 'text-totaltrac-light',
-        bg: isAtlas ? 'bg-atlas-orange' : 'bg-totaltrack-blue',
-        bgSoft: isAtlas ? 'bg-atlas-orange/15' : 'bg-totaltrack-blue/15',
-        bgSofter: isAtlas ? 'bg-atlas-orange/10' : 'bg-totaltrack-blue/10',
-        border: isAtlas ? 'border-atlas-orange' : 'border-totaltrack-blue',
-        borderSoft: isAtlas ? 'border-atlas-orange/30' : 'border-totaltrack-blue/30',
-        hoverBorder: isAtlas ? 'hover:border-atlas-orange/50' : 'hover:border-totaltrack-blue/50',
-        hoverBg: isAtlas ? 'hover:bg-atlas-orange/30' : 'hover:bg-totaltrack-blue/30',
-        selectedBg: isAtlas ? 'bg-atlas-orange/30 border-atlas-orange' : 'bg-totaltrack-blue/30 border-totaltrack-blue',
-        solidBg: isAtlas ? 'bg-atlas-orange' : 'bg-totaltrack-blue',
-        gradient: isAtlas ? 'from-atlas-orange to-orange-400' : 'from-totaltrac-navy to-totaltrack-blue',
-        gradientVia: isAtlas ? 'from-atlas-orange via-orange-500 to-amber-500' : 'from-totaltrac-deep via-totaltrac-navy to-totaltrack-blue',
-        glow: isAtlas ? 'shadow-[0_0_40px_rgba(255,86,24,0.4)] hover:shadow-[0_0_60px_rgba(255,86,24,0.6)]' : 'shadow-[0_0_40px_rgba(0,143,206,0.4)] hover:shadow-[0_0_60px_rgba(0,143,206,0.6)]',
-        blobA: isAtlas ? 'bg-atlas-orange/15' : 'bg-totaltrack-blue/15',
-        blobB: isAtlas ? 'bg-amber-500/15' : 'bg-totaltrac-light/15',
-    };
+  return {
+    brand: activeBrand,
+    brandConfig: brandInfo,
+    isAtlas,
+    isTotal,
+    brandName: 'Birth Hub 360°',
+    text: 'text-brand',
+    textSoft: 'text-[#00D4FF]',
+    textHover: 'hover:text-brand',
+    bg: 'bg-brand',
+    bgHover: 'hover:bg-brand-2',
+    bgSoft: 'bg-brand/15',
+    bgSofter: 'bg-brand/10',
+    bgSoftStrong: 'bg-brand/20',
+    border: 'border-brand',
+    borderSoft: 'border-brand/30',
+    borderStrong: 'border-brand',
+    hoverBorder: 'hover:border-brand/50',
+    borderHover: 'hover:border-brand/50',
+    hoverBg: 'hover:bg-brand/20',
+    selectedBg: 'bg-brand/25 border-brand',
+    solidBg: 'bg-brand-active',
+    gradient: 'from-[#00D4FF] to-[#FF2D9B]',
+    gradientVia: 'from-[#00D4FF] via-[#FF2D9B] to-[#FFC107]',
+    gradientText:
+      'text-transparent bg-clip-text bg-gradient-to-r from-[#00D4FF] via-[#FF2D9B] to-[#FFC107]',
+    glow: 'shadow-[0_0_32px_rgba(0,212,255,0.35)] hover:shadow-[0_0_48px_rgba(255,45,155,0.45)]',
+    glowShadow: 'shadow-[0_10px_28px_-5px_rgba(0,212,255,0.35)]',
+    ringFocus: 'focus:ring-brand/50 focus:border-brand',
+    blobA: 'bg-[#00D4FF]/12',
+    blobB: 'bg-[#FF2D9B]/10',
+    hex: '#00D4FF',
+    accentHex: '#FF2D9B',
+    goldHex: '#FFC107',
+  };
 }

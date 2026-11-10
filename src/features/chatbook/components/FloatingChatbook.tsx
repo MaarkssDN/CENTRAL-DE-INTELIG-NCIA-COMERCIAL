@@ -2,12 +2,13 @@ import { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Bot, X, Globe, Send, RefreshCw, User, Target,
+  X, Globe, Send, RefreshCw, User, Target,
   AlertTriangle,
   Play, StopCircle, Award, Database, Flame, Copy, Check, Filter, Mic, ArrowUpRight
 } from 'lucide-react';
 import { useBrand } from '../../../contexts/BrandContext';
 import { Button } from '../../../components/ui/Button';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
 import { useAssistantChat } from '../../../hooks/useAssistantChat';
 import { useRoleplaySimulator } from '../../../hooks/useRoleplaySimulator';
 import { usePlaybookMatrixFilters } from '../../../hooks/usePlaybookMatrixFilters';
@@ -22,12 +23,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
   const { activeBrand, brandInfo } = useBrand();
   const [activeTab, setActiveTab] = useState<'assistant' | 'roleplay' | 'playbook'>('assistant');
 
-  // Compartilhado entre as 3 abas (assistente, roleplay e filtro de matrizes) — por isso não
-  // pertence a nenhum dos hooks de dados extraídos, cada um recebe como argumento.
-  const [selectedBrand, setSelectedBrand] = useState<'atlasgr' | 'totaltrac'>(activeBrand === 'totaltrac' ? 'totaltrac' : 'atlasgr');
-  useEffect(() => {
-    setSelectedBrand(activeBrand === 'totaltrac' ? 'totaltrac' : 'atlasgr');
-  }, [activeBrand]);
+  const selectedBrand = 'atlasgr' as const;
 
   const {
     messages, inputQuery, setInputQuery, isSearching, searchMode, setSearchMode, handleSendMessage,
@@ -75,13 +71,15 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
             {/* Header Superior */}
             <div className="p-5 border-b border-line bg-surface backdrop-blur-md flex items-center justify-between sticky top-0 z-10">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-brand to-amber-500 flex items-center justify-center text-white shadow-lg shadow-brand/20">
-                  <Bot className="w-6 h-6" />
-                </div>
+                <CharacterAvatar
+                  character="core"
+                  size="md"
+                  state={isSearching || isRoleplayThinking ? 'processing' : 'idle'}
+                />
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="font-extrabold text-base text-ink tracking-tight">{brandInfo.name} Copilot</h2>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                    <h2 className="font-extrabold font-display text-base text-[var(--color-heading-cyan)] tracking-tight">{brandInfo.name} Copilot • Core</h2>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
                       Groq IA
                     </span>
                   </div>
@@ -103,7 +101,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
               <button
                 onClick={() => setActiveTab('assistant')}
                 className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === 'assistant' ? 'bg-brand text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
+                  activeTab === 'assistant' ? 'bg-brand-active text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <Globe className="w-4 h-4" /> Assistente IA
@@ -111,7 +109,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
               <button
                 onClick={() => setActiveTab('roleplay')}
                 className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === 'roleplay' ? 'bg-brand text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
+                  activeTab === 'roleplay' ? 'bg-brand-active text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <User className="w-4 h-4" /> Roleplay Simulator
@@ -119,7 +117,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
               <button
                 onClick={() => setActiveTab('playbook')}
                 className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  activeTab === 'playbook' ? 'bg-brand text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
+                  activeTab === 'playbook' ? 'bg-brand-active text-white shadow-md font-extrabold' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <Target className="w-4 h-4" /> Matrizes & Objeções
@@ -129,14 +127,13 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
             {/* CONTEÚDO DA ABA 1: ASSISTENTE CONVERSACIONAL */}
             {activeTab === 'assistant' && (
               <div className="flex-1 flex flex-col min-h-0 bg-surface">
-                {/* Mode Selector */}
                 <div className="p-3 border-b border-line bg-surface-2 flex items-center justify-between text-xs">
                   <span className="text-ink-2 font-medium">Fonte de contexto:</span>
                   <div className="flex items-center gap-1.5 bg-surface-2 p-1 rounded-xl border border-line">
                     <button
                       onClick={() => setSearchMode('web_search')}
                       className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                        searchMode === 'web_search' ? 'bg-indigo-600 text-white shadow-sm' : 'text-ink-2 hover:text-ink'
+                        searchMode === 'web_search' ? 'bg-brand-active text-white shadow-sm' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <Globe className="w-3.5 h-3.5" /> IA geral (sem web)
@@ -144,7 +141,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                     <button
                       onClick={() => setSearchMode('internal')}
                       className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                        searchMode === 'internal' ? 'bg-indigo-600 text-white shadow-sm' : 'text-ink-2 hover:text-ink'
+                        searchMode === 'internal' ? 'bg-brand-active text-white shadow-sm' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <Database className="w-3.5 h-3.5" /> Base {brandInfo.name}
@@ -162,7 +159,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                       <div
                         className={`max-w-[88%] p-4 rounded-2xl text-xs space-y-2 leading-relaxed shadow-md ${
                           msg.sender === 'user'
-                            ? 'bg-brand text-white rounded-br-none font-medium'
+                            ? 'bg-brand-active text-white rounded-br-none font-medium'
                             : 'bg-surface-2 text-ink-2 border border-line rounded-bl-none'
                         }`}
                       >
@@ -180,7 +177,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                   ))}
 
                   {isSearching && (
-                    <div className="flex items-center gap-2 text-xs text-indigo-400 bg-surface-2 p-3 rounded-2xl border border-line w-fit animate-pulse">
+                    <div className="flex items-center gap-2 text-xs text-brand bg-surface-2 p-3 rounded-2xl border border-line w-fit animate-pulse">
                       <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>Consultando o motor Groq...</span>
                     </div>
@@ -198,18 +195,16 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                     onChange={(e) => setInputQuery(e.target.value)}
                     className="flex-1 px-4 py-2.5 rounded-xl bg-surface-2 text-ink text-xs border border-line focus:outline-none focus:ring-1 focus:ring-brand"
                   />
-                  <Button type="submit" disabled={isSearching} size="sm" className="px-4 py-2.5 bg-brand text-white font-bold cursor-pointer">
+                  <Button type="submit" disabled={isSearching} size="sm" className="px-4 py-2.5 bg-brand-active text-white font-bold cursor-pointer">
                     <Send className="w-4 h-4" />
                   </Button>
                 </form>
               </div>
             )}
 
-            {/* CONTEÚDO DA ABA 2: ROLEPLAY SANDBOX (COMPRADOR B2B) */}
+            {/* CONTEÚDO DA ABA 2: ROLEPLAY SANDBOX */}
             {activeTab === 'roleplay' && (
               <div className="flex-1 flex flex-col min-h-0 bg-surface p-4 space-y-4 overflow-y-auto">
-                {/* Esta aba é a prática rápida por texto — a simulação completa por voz, com nota final
-                    detalhada, fica no módulo dedicado "Roleplay" (Sidebar → Inteligência). */}
                 <button
                   onClick={() => { navigate('/app/roleplay'); onClose(); }}
                   className="w-full p-3 rounded-2xl bg-surface-2 border border-line flex items-center justify-between gap-3 text-left hover:border-amber-500/40 transition-colors cursor-pointer group"
@@ -225,7 +220,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                 </button>
                 <div className="p-4 rounded-2xl bg-surface-2 border border-line space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-ink text-sm flex items-center gap-2">
+                    <h3 className="font-bold font-display text-[var(--color-heading-cyan)] text-sm flex items-center gap-2">
                       <User className="w-4 h-4 text-amber-400" /> Selecione a Persona do Comprador B2B
                     </h3>
                     {roleplayActive && (
@@ -283,7 +278,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                         {roleplayFeedback && <span className="text-[10px] text-emerald-200 block mt-1">{roleplayFeedback}</span>}
                       </div>
                     </div>
-                    <span className="text-lg font-black text-emerald-400">{roleplayScore.total}% estimado</span>
+                    <span className="text-lg font-black font-mono text-emerald-400">{roleplayScore.total}% estimado</span>
                   </div>
                 )}
 
@@ -291,7 +286,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                   {roleplayMessages.map((msg, idx) => (
                     <div key={idx} className={`flex flex-col ${msg.sender === 'sdr' ? 'items-end' : 'items-start'}`}>
                       <div className={`p-3.5 rounded-2xl text-xs max-w-[88%] leading-relaxed ${
-                        msg.sender === 'sdr' ? 'bg-indigo-600 text-white rounded-br-none font-medium' : 'bg-surface-2 text-amber-200 border border-amber-500/20 rounded-bl-none'
+                        msg.sender === 'sdr' ? 'bg-brand-active text-white rounded-br-none font-medium' : 'bg-surface-2 text-amber-200 border border-amber-500/20 rounded-bl-none'
                       }`}>
                         <span className="font-bold text-[10px] block opacity-75 mb-1 uppercase">
                           {msg.sender === 'sdr' ? 'Você (SDR)' : `Comprador (${roleplayPersona.replace('_', ' ').toUpperCase()})`}
@@ -331,10 +326,9 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
               </div>
             )}
 
-            {/* CONTEÚDO DA ABA 3: MATRIZES DE OBJEÇÕES E QUALIFICAÇÃO POR MARCA, SEGMENTO E PERSONA */}
+            {/* CONTEÚDO DA ABA 3: MATRIZES DE OBJEÇÕES E QUALIFICAÇÃO */}
             {activeTab === 'playbook' && (
               <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-surface">
-                {/* Seletores de Filtro Interativos */}
                 <div className="glass-card p-4 rounded-2xl border border-line bg-surface-2 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ink flex items-center gap-1.5">
@@ -344,7 +338,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                       <button
                         onClick={() => setPlaybookView('objections')}
                         className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                          playbookView === 'objections' ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink'
+                          playbookView === 'objections' ? 'bg-brand-active text-white' : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         Objeções
@@ -352,7 +346,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                       <button
                         onClick={() => setPlaybookView('qualifications')}
                         className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                          playbookView === 'qualifications' ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink'
+                          playbookView === 'qualifications' ? 'bg-brand-active text-white' : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         Qualificação
@@ -360,21 +354,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-xs">
-                    {/* Seletor de Marca */}
-                    <div>
-                      <label className="font-bold text-ink-2 block mb-1 text-[10px] uppercase">Empresa / Marca</label>
-                      <select
-                        value={selectedBrand}
-                        onChange={(e) => setSelectedBrand(e.target.value as 'atlasgr' | 'totaltrac')}
-                        className="w-full px-2.5 py-1.5 rounded-xl bg-surface text-ink font-bold border border-line focus:outline-none focus:ring-1 focus:ring-brand"
-                      >
-                        <option value="atlasgr">AtlasGR (SaaS B2B)</option>
-                        <option value="totaltrac">Total Trac (Frotas/Risco)</option>
-                      </select>
-                    </div>
-
-                    {/* Seletor de Segmento */}
+                  <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <label className="font-bold text-ink-2 block mb-1 text-[10px] uppercase">Segmento</label>
                       <select
@@ -383,25 +363,13 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                         className="w-full px-2.5 py-1.5 rounded-xl bg-surface text-ink border border-line focus:outline-none focus:ring-1 focus:ring-brand"
                       >
                         <option value="todos">Todos os Segmentos</option>
-                        {selectedBrand === 'atlasgr' ? (
-                          <>
-                            <option value="SaaS">SaaS & Tecnologia</option>
-                            <option value="Indústria">Indústria & Manufatura</option>
-                            <option value="Consultorias">Consultorias & Serviços</option>
-                            <option value="Logística">Logística & Transportes</option>
-                          </>
-                        ) : (
-                          <>
-                            <option value="Transportadoras">Transportadoras & Logística</option>
-                            <option value="Frotas">Frotas Corporativas</option>
-                            <option value="Frigorificado">Transporte Frigorificado</option>
-                            <option value="Agronegócio">Agronegócio & Máquinas</option>
-                          </>
-                        )}
+                        <option value="SaaS">SaaS & Tecnologia</option>
+                        <option value="Indústria">Indústria & Manufatura</option>
+                        <option value="Consultorias">Consultorias & Serviços</option>
+                        <option value="Logística">Logística & Transportes</option>
                       </select>
                     </div>
 
-                    {/* Seletor de Persona */}
                     <div>
                       <label className="font-bold text-ink-2 block mb-1 text-[10px] uppercase">Persona Decisora</label>
                       <select
@@ -410,33 +378,21 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                         className="w-full px-2.5 py-1.5 rounded-xl bg-surface text-ink border border-line focus:outline-none focus:ring-1 focus:ring-brand"
                       >
                         <option value="todos">Todas as Personas</option>
-                        {selectedBrand === 'atlasgr' ? (
-                          <>
-                            <option value="VP de Vendas">VP / Diretor Comercial</option>
-                            <option value="CFO">CFO / Financeiro</option>
-                            <option value="Sales Ops">Head de Sales Ops</option>
-                          </>
-                        ) : (
-                          <>
-                            <option value="Diretor de Logística">Diretor de Logística</option>
-                            <option value="Gerente de Frota">Gerente de Frota</option>
-                            <option value="Gerente de Risco">Gerente de Risco (GR)</option>
-                            <option value="CFO">CFO / Financeiro</option>
-                          </>
-                        )}
+                        <option value="VP de Vendas">VP / Diretor Comercial</option>
+                        <option value="CFO">CFO / Financeiro</option>
+                        <option value="Sales Ops">Head de Sales Ops</option>
                       </select>
                     </div>
                   </div>
                 </div>
 
-                {/* Exibição da Matriz de Objeções Filtradíssima */}
                 {playbookView === 'objections' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-ink text-xs flex items-center gap-2">
+                      <h4 className="font-bold font-display text-[var(--color-heading-cyan)] text-xs flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-red-400" /> Objeções Mapeadas ({filteredObjections.length})
                       </h4>
-                      <span className="text-[10px] text-ink-2">Marca: {selectedBrand.toUpperCase()}</span>
+                      <span className="text-[10px] font-mono text-ink-2">Marca: BIRTH HUB 360°</span>
                     </div>
 
                     {filteredObjections.length === 0 ? (
@@ -451,7 +407,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                               <span className="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold border border-red-500/30">
                                 {item.segment}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">
+                              <span className="text-[10px] px-2 py-0.5 rounded bg-brand/20 text-brand font-bold border border-brand/30">
                                 {item.persona}
                               </span>
                             </div>
@@ -465,7 +421,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                           </div>
 
                           <div>
-                            <h5 className="font-bold text-ink text-xs mb-1">❓ Objeção: &quot;{item.objectionTitle}&quot;</h5>
+                            <h5 className="font-bold font-display text-[var(--color-heading-pink)] text-xs mb-1">❓ Objeção: &quot;{item.objectionTitle}&quot;</h5>
                             <p className="text-ink-2 text-xs italic">&quot;{item.objectionText}&quot;</p>
                           </div>
 
@@ -481,14 +437,13 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                   </div>
                 )}
 
-                {/* Exibição da Matriz de Qualificação Filtradíssima */}
                 {playbookView === 'qualifications' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-ink text-xs flex items-center gap-2">
+                      <h4 className="font-bold font-display text-[var(--color-heading-cyan)] text-xs flex items-center gap-2">
                         <Target className="w-4 h-4 text-brand" /> Matriz de Qualificação ({filteredQualifications.length})
                       </h4>
-                      <span className="text-[10px] text-ink-2">Marca: {selectedBrand.toUpperCase()}</span>
+                      <span className="text-[10px] font-mono text-ink-2">Marca: BIRTH HUB 360°</span>
                     </div>
 
                     {filteredQualifications.length === 0 ? (
@@ -517,7 +472,7 @@ export function FloatingChatbook({ isOpen, onClose }: FloatingChatbookProps) {
                           </div>
 
                           <div>
-                            <h5 className="font-bold text-ink text-xs mb-1">❓ Pergunta de Diagnóstico ({item.segment}):</h5>
+                            <h5 className="font-bold font-display text-[var(--color-heading-gold)] text-xs mb-1">❓ Pergunta de Diagnóstico ({item.segment}):</h5>
                             <p className="text-ink text-xs font-semibold">{item.questionText}</p>
                           </div>
 

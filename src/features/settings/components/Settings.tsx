@@ -1,13 +1,12 @@
 import { Sun, Moon, Check } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../../components/ui/Card';
 import { Logo } from '../../../components/Logo';
-import { TotalTrackLogo } from '../../../components/TotalTrackLogo';
-import { IconSliders } from '../../../components/icons';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useBrand, BRAND_CONFIGS, type Brand } from '../../../contexts/BrandContext';
 import { useAuth } from '../../../contexts/AuthContext';
 
-const BRAND_OPTIONS: Brand[] = ['atlasgr', 'totaltrac'];
+const BRAND_OPTIONS: Brand[] = ['birthhub360'];
 
 export function Settings() {
     const { theme, toggleTheme } = useTheme();
@@ -18,26 +17,24 @@ export function Settings() {
         <div className="flex-1 overflow-y-auto bg-transparent p-8">
             <div className="max-w-3xl mx-auto space-y-6">
                 <div className="flex items-center gap-4 border-b border-line pb-6">
-                    <div className="w-12 h-12 bg-surface rounded-xl flex items-center justify-center shadow-sm text-brand">
-                        <IconSliders className="w-6 h-6" />
-                    </div>
+                    <CharacterAvatar character="sudo" size="lg" state="idle" />
                     <div>
-                        <h1 className="text-3xl font-bold text-ink">Configurações</h1>
-                        <p className="text-ink-2">Tema, marca ativa e dados da sua conta.</p>
+                        <h1 className="text-3xl font-bold font-display text-[var(--color-heading-pink)]">Configurações & Governança Sudo</h1>
+                        <p className="text-ink-2">Tema do Design System Birth Hub 360°, identidade ativa e dados da sua conta.</p>
                     </div>
                 </div>
 
                 <Card>
                     <CardHeader>
                         <CardTitle>Aparência</CardTitle>
-                        <CardDescription>Tema da interface e marca comercial ativa.</CardDescription>
+                        <CardDescription>Tema da interface e identidade institucional ativa.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-5">
                         <div className="flex items-center justify-between gap-4 p-4 rounded-card border border-line bg-surface-2">
                             <div>
                                 <p className="text-sm font-bold text-ink">Tema</p>
                                 <p className="text-xs text-ink-2 mt-0.5">
-                                    {theme === 'dark' ? 'Escuro' : 'Claro'} — muda em toda a plataforma.
+                                    {theme === 'dark' ? 'Escuro (Dark Mode Oficial #0D0D0D)' : 'Claro (Light Mode Oficial #F4F7FB)'} — muda em toda a plataforma.
                                 </p>
                             </div>
                             <button
@@ -45,7 +42,7 @@ export function Settings() {
                                 onClick={toggleTheme}
                                 className="flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-surface text-ink text-sm font-bold hover:bg-surface-2 transition-colors cursor-pointer"
                             >
-                                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                                {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FFC107]" /> : <Moon className="w-4 h-4 text-[#0284C7]" />}
                                 Mudar para {theme === 'dark' ? 'claro' : 'escuro'}
                             </button>
                         </div>
@@ -55,7 +52,7 @@ export function Settings() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {BRAND_OPTIONS.map((brand) => {
                                     const info = BRAND_CONFIGS[brand];
-                                    const isActive = activeBrand === brand;
+                                    const isActive = activeBrand === brand || activeBrand === 'atlasgr' || activeBrand === 'totaltrac';
                                     return (
                                         <button
                                             key={brand}
@@ -68,11 +65,9 @@ export function Settings() {
                                                     : 'border-line bg-surface hover:bg-surface-2'
                                             }`}
                                         >
-                                            {brand === 'atlasgr'
-                                                ? <Logo variant="symbol" className="h-8 w-8 shrink-0" />
-                                                : <TotalTrackLogo variant="symbol" className="h-8 w-8 shrink-0" />}
+                                            <Logo variant="symbol" className="h-8 w-8 shrink-0" />
                                             <div className="min-w-0">
-                                                <p className="text-sm font-black text-ink">{info.name}</p>
+                                                <p className="text-sm font-black text-ink font-display">{info.name}</p>
                                                 <p className="text-xs text-ink-2 truncate">{info.operatingSystemName}</p>
                                             </div>
                                             {isActive && (
@@ -94,15 +89,15 @@ export function Settings() {
                     <CardContent>
                         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <dt className="text-xs font-bold uppercase tracking-wide text-ink-2">Nome</dt>
+                                <dt className="text-xs font-bold font-mono uppercase tracking-wide text-ink-2">Nome</dt>
                                 <dd className="text-sm text-ink mt-1">{currentUser?.name ?? '—'}</dd>
                             </div>
                             <div>
-                                <dt className="text-xs font-bold uppercase tracking-wide text-ink-2">E-mail</dt>
-                                <dd className="text-sm text-ink mt-1">{currentUser?.email ?? '—'}</dd>
+                                <dt className="text-xs font-bold font-mono uppercase tracking-wide text-ink-2">E-mail</dt>
+                                <dd className="text-sm text-ink mt-1 font-mono">{currentUser?.email ?? '—'}</dd>
                             </div>
                             <div>
-                                <dt className="text-xs font-bold uppercase tracking-wide text-ink-2">Função</dt>
+                                <dt className="text-xs font-bold font-mono uppercase tracking-wide text-ink-2">Função</dt>
                                 <dd className="text-sm text-ink mt-1">{currentUser?.roleTitle ?? '—'}</dd>
                             </div>
                         </dl>

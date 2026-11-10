@@ -30,7 +30,8 @@ const isCI = process.env.CI === 'true' || process.env.CI === '1';
 const envTestPath = path.resolve(process.cwd(), '.env.test');
 const envTestExamplePath = path.resolve(process.cwd(), '.env.test.example');
 
-const POSTGRES_CONTAINER = 'atlas_postgres';
+const runningContainers = spawnSync('docker', ['ps', '--format', '{{.Names}}'], { encoding: 'utf-8' }).stdout || '';
+const POSTGRES_CONTAINER = process.env.POSTGRES_CONTAINER || (runningContainers.includes('birthhub_postgres') ? 'birthhub_postgres' : 'atlas_postgres');
 const BOOTSTRAP_SUPERUSER = 'prospector';
 const BOOTSTRAP_DB = 'prospectordb';
 const TEST_DB_NAME = 'prospectordb_test';
@@ -87,6 +88,7 @@ if (!isCI) {
   const bootstrap = spawnSync('docker', [
     'exec', POSTGRES_CONTAINER, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', BOOTSTRAP_SUPERUSER, '-d', TEST_DB_NAME,
     '-v', `app_password=${APP_ROLE_PASSWORD}`,
+    '-v', `migrator_password=${APP_ROLE_PASSWORD}`,
     '-f', '/docker-entrypoint-initdb.d/create-app-role.sql.tpl',
   ], { stdio: 'inherit' });
   if (bootstrap.status !== 0) {

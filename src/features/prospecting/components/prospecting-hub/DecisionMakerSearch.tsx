@@ -5,7 +5,7 @@ import {
 import { api } from '../../../../lib/api';
 import type { DecisionMaker } from '../../services/prospecting.service';
 import type { DecisionMakerCriteria } from '../../services/apollo.service';
-import { ATLAS_PERSONA_OPTIONS, TOTALTRAC_PERSONA_OPTIONS } from '../../../../shared/constants/icp-options';
+import { ATLAS_PERSONA_OPTIONS } from '../../../../shared/constants/icp-options';
 import { useBrand } from '../../../../contexts/BrandContext';
 import { findCompanyDomain, normalizeCompanyDomain } from '../../utils/domain';
 import { getDecisionMakerLinkedInLink } from '../../utils/linkedin';
@@ -42,9 +42,9 @@ export function DecisionMakerSearch({
     appearance = 'dark',
     alreadyFoundCount,
 }: DecisionMakerSearchProps) {
-    const { activeBrand, brandInfo } = useBrand();
+    const { brandInfo } = useBrand();
     const light = appearance === 'light';
-    const personaOptions = activeBrand === 'totaltrac' ? TOTALTRAC_PERSONA_OPTIONS : ATLAS_PERSONA_OPTIONS;
+    const personaOptions = ATLAS_PERSONA_OPTIONS;
     const [open, setOpen] = useState(false);
     const [criteria, setCriteria] = useState<DecisionMakerCriteria>({
         apenasEmailVerificado: true,

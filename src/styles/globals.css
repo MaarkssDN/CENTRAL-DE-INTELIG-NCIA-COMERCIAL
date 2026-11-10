@@ -1,227 +1,171 @@
 @import "tailwindcss";
+@import "./birthhub360.css";
+@import "./characters.css";
 
-/* cyrillic-ext */
+/* ==========================================================================
+   Birth Hub 360° — Tipografia Oficial Local (Sora, Inter, IBM Plex Mono)
+   ========================================================================== */
+
+/* Sora — Display, Headings & Brand Identity */
 @font-face {
-  font-family: 'Montserrat';
+  font-family: 'Sora';
   font-style: normal;
-  font-weight: 300;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyzbi.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 300;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyzbi.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 300;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyzbi.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 300;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2) format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/sora-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-/* latin */
+
 @font-face {
-  font-family: 'Montserrat';
+  font-family: 'Sora';
   font-style: normal;
-  font-weight: 300;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyzbi.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyzbi.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyzbi.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyzbi.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyzbi.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyzbi.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyzbi.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyzbi.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyzbi.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2) format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/sora-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
-  --bg: #FBF9F7;
-  --surface: #FFFFFF;
-  --surface-2: #F5F1EE;
-  --ink: #1A1513;
-  --ink-2: #7A716C;
-  --line: rgba(0, 0, 0, .09);
-  --brand: #FF5618;
-  --brand-2: #FF8008;
-  --warn: #FFC500;
-  --ok: #0F9D64;
-  --soft: rgba(255, 86, 24, .08);
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 28px -16px rgba(0, 0, 0, .22);
-  --font-brand-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+/* Inter — Interface, Navegação, Formulários & Corpo */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-:root[data-brand="totaltrac"] {
-  --soft: rgba(0, 143, 206, .10);
-  --font-brand-sans: "Fivo Sans", Arial, ui-sans-serif, system-ui, sans-serif;
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.dark {
-  --bg: #0D0A09;
-  --surface: #171211;
-  --surface-2: #1F1917;
-  --ink: #F7F3F1;
-  --ink-2: #A2968F;
-  --line: rgba(255, 255, 255, .10);
-  --soft: rgba(255, 86, 24, .15);
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, .6), 0 14px 34px -18px rgba(0, 0, 0, .9);
+/* IBM Plex Mono — Indicadores, KPIs, Comandos, Códigos & Dados Técnicos */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-400.ttf') format('truetype');
 }
 
-:root[data-brand="totaltrac"].dark {
-  --soft: rgba(0, 143, 206, .16);
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-400-italic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-500.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-700.ttf') format('truetype');
+}
+
+/* ==========================================================================
+   Mapeamento de Tokens Semânticos Birth Hub 360° (Dark & Light Mode)
+   ========================================================================== */
+
+:root,
+.dark,
+[data-theme="dark"] {
+  --bg: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-elevated);
+  --ink: var(--color-text-primary);
+  --ink-2: var(--color-text-secondary);
+  --line: var(--color-border-subtle);
+  --brand: #00D4FF;
+  --brand-2: #FF2D9B;
+  --brand-gold: #FFC107;
+  --brand-iris: #8B7DFF;
+  --warn: #FFC107;
+  --ok: #22C55E;
+  --soft: rgba(0, 212, 255, 0.12);
+  --shadow-card-value: var(--shadow-lg);
+  --font-brand-sans: var(--font-interface);
+  --font-brand-display: var(--font-display);
+  --font-brand-mono: var(--font-mono);
+}
+
+.light,
+[data-theme="light"] {
+  --bg: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-elevated);
+  --ink: var(--color-text-primary);
+  --ink-2: var(--color-text-secondary);
+  --line: var(--color-border-subtle);
+  --brand: #0284C7;
+  --brand-2: #D91B7C;
+  --brand-gold: #D97706;
+  --brand-iris: #6366F1;
+  --warn: #D97706;
+  --ok: #15803D;
+  --soft: rgba(2, 132, 199, 0.10);
+  --shadow-card-value: var(--shadow-md);
+  --font-brand-sans: var(--font-interface);
+  --font-brand-display: var(--font-display);
+  --font-brand-mono: var(--font-mono);
 }
 
 @theme {
-  --font-sans: var(--font-brand-sans);
-  --font-display: var(--font-brand-sans);
+  --font-sans: var(--font-interface);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 
-  --color-atlas-orange: #FF5618;
-  --color-atlas-orange-medium: #FF6B10;
-  --color-atlas-light-orange: #FF8008;
-  --color-atlas-yellow: #FFC500;
-  --color-atlas-dark: #333333;
-  --color-ring: #FF5618;
+  /* Aliases semânticos legados redirecionados para os tokens oficiais Birth Hub 360° */
+  --color-atlas-orange: #00D4FF;
+  --color-atlas-orange-medium: #0284C7;
+  --color-atlas-light-orange: #38BDF8;
+  --color-atlas-yellow: #FFC107;
+  --color-atlas-dark: #14141A;
+  --color-ring: #00D4FF;
 
-  --color-totaltrack-blue: #008FCE;
-  --color-totaltrac-navy: #374898;
-  --color-totaltrac-deep: #2D3B78;
-  --color-totaltrac-light: #93DBF2;
+  --color-totaltrack-blue: #00D4FF;
+  --color-totaltrac-navy: #14141A;
+  --color-totaltrac-deep: #0D0D0D;
+  --color-totaltrac-light: #7DD3FC;
 
-  --brand-primary: #FF5618;
-  --brand-accent: #FF6B10;
+  --color-bh-cyan: #00D4FF;
+  --color-bh-pink: #FF2D9B;
+  --color-bh-gold: #FFC107;
+  --color-bh-iris: #8B7DFF;
+  --color-bh-bg-dark: #0D0D0D;
+  --color-bh-surface-dark: #14141A;
 
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-  --color-info: #3b82f6;
+  --brand-primary: var(--brand);
+  --brand-accent: var(--brand-2);
 
-  /* Warm neutral design system (Atlas Commercial OS) */
+  --color-success: #22C55E;
+  --color-warning: #FFC107;
+  --color-danger: #EF4444;
+  --color-info: #00D4FF;
+
+  /* Tokens de superfície e texto Birth Hub 360° Revenue Intelligence OS */
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -230,11 +174,8 @@
   --color-line: var(--line);
   --color-brand: var(--brand);
   --color-brand-2: var(--brand-2);
-  /* Versão escurecida de --brand pra texto branco em cima (ex.: item ativo da Sidebar) atingir
-     4.5:1 de contraste (WCAG AA) — achado real do axe-core (tests/e2e/accessibility.spec.ts):
-     branco sobre --brand puro dá só ~3.2:1 (AtlasGR) / ~3.9:1 (TotalTrac), abaixo do mínimo.
-     color-mix com preto escala os 3 canais igualmente, então funciona pras duas marcas sem hardcodear cor. */
-  --color-brand-active: color-mix(in srgb, var(--brand) 75%, black);
+  /* Contraste WCAG AA (>= 4.5:1) para fundos ativos com texto claro */
+  --color-brand-active: #0369A1;
   --color-warn: var(--warn);
   --color-ok: var(--ok);
   --color-soft: var(--soft);
@@ -258,11 +199,11 @@
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
+    50% { transform: translateY(-10px); }
   }
   @keyframes pulse-glow {
-    0%, 100% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--brand) 25%, transparent)); }
-    50% { filter: drop-shadow(0 0 24px color-mix(in srgb, var(--brand) 55%, transparent)); }
+    0%, 100% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--brand) 30%, transparent)); }
+    50% { filter: drop-shadow(0 0 24px color-mix(in srgb, var(--brand) 60%, transparent)); }
   }
   @keyframes gradient-xy {
     0%, 100% { background-position: 0% 50%; }
@@ -286,84 +227,91 @@
 @layer base {
   body {
     overflow-x: hidden;
-    font-family: var(--font-sans);
+    font-family: var(--font-interface);
+    font-feature-settings: var(--font-features-rounded);
     background-color: var(--bg);
-    background-image: 
+    background-image:
       radial-gradient(at 0% 0%, color-mix(in srgb, var(--brand) 10%, transparent) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, color-mix(in srgb, var(--brand-2) 10%, transparent) 0px, transparent 50%);
+      radial-gradient(at 100% 100%, color-mix(in srgb, var(--brand-2) 8%, transparent) 0px, transparent 50%);
     background-attachment: fixed;
     color: var(--ink);
   }
 
+  /* RESTRIÇÃO ABSOLUTA DO DESIGN SYSTEM BIRTH HUB 360°:
+     Nenhum título ou subtítulo pode usar preto puro (#000000) ou branco puro (#FFFFFF).
+     Títulos utilizam acentos semânticos oficiais (--color-heading-cyan, --color-heading-gold, etc.). */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.03em;
-    color: var(--ink);
+    letter-spacing: -0.025em;
+    color: var(--color-heading-cyan);
   }
-  
-  h1 { font-size: 3.5rem; line-height: 1.1; font-weight: 700; }
-  h2 { font-size: 2.5rem; line-height: 1.2; font-weight: 700; }
-  h3 { font-size: 2rem; line-height: 1.3; font-weight: 600; }
+
+  h1 { font-size: 3.25rem; line-height: 1.1; font-weight: 700; }
+  h2 { font-size: 2.25rem; line-height: 1.2; font-weight: 700; }
+  h3 { font-size: 1.75rem; line-height: 1.3; font-weight: 600; }
+
+  code, pre, kbd, samp, .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
 
   button, a, [role="button"] {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   button:active, a:active, [role="button"]:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
 
-  /* Baseline de foco visível — rede de segurança para elementos interativos que não definem seu
-     próprio anel de foco. Regras mais específicas (ex.: focus-visible:ring-* dos componentes)
-     continuam vencendo por especificidade. */
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
-  /* Clean Premium Glassmorphism & Elevation utilities */
+  /* Glassmorphism & Elevation utilities (Birth Hub 360° Surface Architecture) */
   .glass-panel {
     background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--line);
     box-shadow: var(--shadow-card);
   }
 
   .glass-panel-elevated {
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border: 1px solid color-mix(in srgb, var(--line) 150%, transparent);
-    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.25);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--line));
+    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.35);
   }
 
   .glass-card {
     background: var(--surface);
     border: 1px solid var(--line);
     box-shadow: var(--shadow-card);
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .glass-card-interactive {
     background: var(--surface);
     border: 1px solid var(--line);
     box-shadow: var(--shadow-card);
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .glass-card-interactive:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--brand) 35%, transparent);
-    box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--brand) 20%, transparent);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+    box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--brand) 22%, transparent);
   }
 
   .text-glow {
     text-shadow: 0 0 14px currentColor;
   }
 
-  .border-glow-orange {
-    box-shadow: 0 0 15px -3px rgba(255, 86, 24, 0.4);
+  .border-glow-orange,
+  .border-glow-cyan {
+    box-shadow: 0 0 18px -3px rgba(0, 212, 255, 0.4);
   }
 
   /* Custom Rounded Scrollbar */
@@ -385,31 +333,40 @@
 
 @layer utilities {
   .text-gradient-brand {
-    background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
+    background-image: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 55%, var(--brand-gold) 100%);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
   }
 
   .shimmer-bg {
-    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0) 100%);
+    background: linear-gradient(90deg, rgba(0, 212, 255, 0) 0%, rgba(0, 212, 255, 0.08) 50%, rgba(0, 212, 255, 0) 100%);
     background-size: 200% 100%;
     animation: shimmer 2.5s infinite linear;
   }
 
   .hover-lift {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
   }
   .hover-lift:hover {
     transform: translateY(-2px);
   }
 }
+
+/* Proteção absoluta contra títulos #FFFFFF ou #000000 mesmo quando classes utilitárias residuais estão presentes */
+h1, h2, h3, h4, h5, h6 {
+  &.text-white,
+  &.text-black,
+  &.text-ink {
+    color: var(--color-heading-cyan) !important;
+  }
+}
+.dark :is(h1, h2, h3, h4, h5, h6).dark\:text-white {
+  color: var(--color-heading-cyan) !important;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Respeita a preferência do usuário por menos movimento (WCAG 2.3.3) — reduz para o mínimo
-   perceptível todas as animações e transições CSS (keyframes customizados, .glass-card,
-   .hover-lift, transition-all etc). Não cobre animações do Framer Motion, que precisam de
-   MotionConfig reducedMotion="user" no provider raiz — ver backlog Tier 2 no relatório de QA. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

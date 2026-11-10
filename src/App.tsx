@@ -44,7 +44,7 @@ const Team = lazy(() => import('./features/team/components/Team').then(m => ({ d
 const Settings = lazy(() => import('./features/settings/components/Settings').then(m => ({ default: m.Settings })));
 const OnboardingTour = lazy(() => import('./features/onboarding/components/OnboardingTour').then(m => ({ default: m.OnboardingTour })));
 const WelcomeScreen = lazy(() => import('./features/auth/components/WelcomeScreen').then(m => ({ default: m.WelcomeScreen })));
-const SelectionScreen = lazy(() => import('./features/auth/components/SelectionScreen').then(m => ({ default: m.SelectionScreen })));
+
 import { MarketIntelligence } from './pages/MarketIntelligence';
 
 function PageFallback() {
@@ -135,7 +135,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Navigate to="/app" replace />} />
               <Route path="/welcome" element={<WelcomeScreen />} />
-              <Route path="/select-brand" element={<SelectionScreen />} />
+              <Route path="/select-brand" element={<Navigate to="/app" replace />} />
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/reset-password" element={<ResetPasswordScreen />} />
               <Route

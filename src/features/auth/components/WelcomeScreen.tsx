@@ -1,187 +1,275 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, MessageCircle, Phone, Volume2, VolumeX } from 'lucide-react';
-import { clientLogger } from '../../../lib/clientLogger';
+import { ArrowRight, Sparkles, Volume2, VolumeX, ShieldCheck, Cpu, Activity, Layers } from 'lucide-react';
 import { Logo } from '../../../components/Logo';
-import { TotalTrackLogo } from '../../../components/TotalTrackLogo';
-import { useTheme } from '../../../contexts/ThemeContext';
-import { staggerContainer, staggerItem } from '../../../lib/motion';
+import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
+import { listCharacters } from '../../../lib/characters';
 
-// Marcas de redes sociais não existem no lucide-react (biblioteca de ícones genéricos do
-// projeto) — seguindo a mesma convenção de Logo.tsx/TotalTrackLogo.tsx, ícones de marca de
-// terceiros vivem como SVG inline em vez de puxar uma segunda lib de ícones para 4 glifos.
-function FacebookGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M15 21v-7.5h2.5l.4-3H15V8.6c0-.87.24-1.46 1.49-1.46H18V4.4A20.6 20.6 0 0 0 15.98 4.3c-2.19 0-3.68 1.34-3.68 3.79v2.42H9.8v3h2.5V21Z" />
-    </svg>
-  );
+interface WelcomeScreenProps {
+  onSelectModule?: (module: 'crm') => void;
 }
 
-function InstagramGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17" cy="7" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function LinkedinGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="8" cy="8.7" r="1.15" />
-      <rect x="7.1" y="10.8" width="1.8" height="6.5" />
-      <path d="M11.4 10.8h1.75v1.05c.5-.78 1.35-1.25 2.35-1.25 1.9 0 2.9 1.28 2.9 3.42v3.68h-1.8v-3.28c0-1.1-.4-1.83-1.4-1.83-1 0-1.6.72-1.6 1.83v3.28h-1.8Z" />
-    </svg>
-  );
-}
-
-function YoutubeGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <rect x="3" y="6" width="18" height="12" rx="4" />
-      <path d="M10.3 9.4v5.2l4.7-2.6Z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-const SOCIAL_LINKS = [
-  { href: 'https://www.facebook.com/atlasgroficial', label: 'Facebook', Icon: FacebookGlyph },
-  { href: 'https://www.instagram.com/atlasgroficial/', label: 'Instagram', Icon: InstagramGlyph },
-  { href: 'https://www.linkedin.com/company/atlasgroficial', label: 'LinkedIn', Icon: LinkedinGlyph },
-  { href: 'https://www.youtube.com/@atlasgroficial', label: 'YouTube', Icon: YoutubeGlyph },
-] as const;
-
-export function WelcomeScreen() {
+export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onSelectModule }) => {
   const navigate = useNavigate();
-  const { theme } = useTheme();
-  const [isMuted, setIsMuted] = useState(true);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [hasGreeted, setHasGreeted] = useState(false);
+  const characters = listCharacters();
+
+  const playTechChime = () => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const now = ctx.currentTime;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+
+      osc1.frequency.setValueAtTime(220, now);
+      osc1.frequency.exponentialRampToValueAtTime(528, now + 0.6);
+
+      osc2.frequency.setValueAtTime(330, now);
+      osc2.frequency.exponentialRampToValueAtTime(660, now + 0.8);
+
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 1.5);
+      osc2.stop(now + 1.5);
+    } catch {
+      /* ignore audio context errors */
+    }
+  };
+
+  const speakWelcome = () => {
+    if (!audioEnabled || hasGreeted || !('speechSynthesis' in window)) return;
+    setHasGreeted(true);
+    playTechChime();
+
+    setTimeout(() => {
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(
+        'Bem-vindo ao Birth Hub 360. Sistema Operacional de Revenue Intelligence inicializado.'
+      );
+      msg.lang = 'pt-BR';
+      msg.rate = 1.05;
+      msg.pitch = 0.98;
+      window.speechSynthesis.speak(msg);
+    }, 500);
+  };
 
   useEffect(() => {
-    if (audioRef.current && !isMuted) {
-      audioRef.current.play().catch(() => {
-        // Autoplay bloqueado pelo navegador — apenas registramos, sem interromper a UI.
-        clientLogger.info('Autoplay blocked');
-      });
-    } else if (audioRef.current && isMuted) {
-      audioRef.current.pause();
-    }
-  }, [isMuted]);
+    const handleFirstInteraction = () => {
+      speakWelcome();
+      window.removeEventListener('click', handleFirstInteraction);
+    };
+    window.addEventListener('click', handleFirstInteraction);
+    return () => window.removeEventListener('click', handleFirstInteraction);
+  }, [audioEnabled, hasGreeted]);
 
-  const toggleMute = () => setIsMuted((prev) => !prev);
+  const handleEnterSystem = () => {
+    if (audioEnabled) {
+      playTechChime();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance('Acesso autorizado. Iniciando operação comercial Birth Hub 360.');
+        msg.lang = 'pt-BR';
+        msg.rate = 1.1;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+    setTimeout(() => {
+      if (onSelectModule) onSelectModule('crm');
+      else navigate('/app');
+    }, 350);
+  };
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-bg font-sans text-ink transition-colors">
-      <audio
-        ref={audioRef}
-        loop
-        src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=ambient-piano-and-strings-10711.mp3"
-      />
+    <div className="min-h-screen bg-[#0D0D0D] text-[#F8F9FF] flex flex-col justify-between relative overflow-hidden font-sans selection:bg-[#00D4FF]/30 selection:text-[#F8F9FF]">
+      {/* Ambient Orbital Glow & Grid */}
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[820px] rounded-full blur-[160px] transition-all duration-1000"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(0,212,255,0.22) 0%, rgba(255,45,155,0.14) 45%, rgba(255,193,7,0.08) 70%, transparent 100%)',
+            transform: `translate(-50%, -50%) scale(${isHovering ? 1.12 : 1})`,
+          }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_65%,transparent_100%)]" />
+      </div>
 
-      {/* Ambiente de fundo — um glow por marca, sutil e com rotação lenta (mesmo padrão já usado
-          em LoginScreen), não duas faixas largas de gradiente competindo pela atenção. Tamanho
-          reduzido em telas estreitas: em ~390px de largura um blob de 420px tingia a tela toda e
-          derrubava o contraste do texto por baixo dele (achado real do axe-core em mobile). */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ rotate: [0, 90, 0] }}
-        transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-atlas-orange/6 blur-[90px] sm:-left-32 sm:-top-32 sm:h-[420px] sm:w-[420px] sm:blur-[110px]"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ rotate: [0, -90, 0] }}
-        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-totaltrack-blue/6 blur-[90px] sm:-bottom-32 sm:-right-32 sm:h-[420px] sm:w-[420px] sm:blur-[110px]"
-      />
+      {/* Top Navigation Bar */}
+      <header className="relative z-20 flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/10 bg-[#0D0D0D]/80 backdrop-blur-xl">
+        <Logo size={42} showText subtitle="Sistema Operacional de Revenue Intelligence" />
 
-      <button
-        type="button"
-        onClick={toggleMute}
-        className="absolute right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-ink/5 text-ink-2 backdrop-blur-md transition-colors hover:bg-ink/10 hover:text-ink"
-        aria-label={isMuted ? 'Ativar som ambiente' : 'Silenciar som ambiente'}
-        aria-pressed={!isMuted}
-      >
-        {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-      </button>
-
-      <motion.div
-        variants={staggerContainer(0.12)}
-        initial="hidden"
-        animate="show"
-        className="relative z-10 flex w-full max-w-3xl flex-col items-center px-6 text-center"
-      >
-        <motion.p variants={staggerItem} className="mb-8 text-xs font-bold uppercase tracking-[0.3em] text-ink-2">
-          AtlasGR <span className="text-ink-2/40">•</span> Total Trac
-        </motion.p>
-
-        <motion.div variants={staggerItem} className="mb-10 flex items-center gap-6">
-          <div className="flex h-16 w-40 items-center justify-center">
-            <Logo variant={theme === 'dark' ? 'white' : 'default'} className="h-full w-full" />
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#14141A] border border-white/10 text-[11px] font-mono text-[#9EADC8]">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+            <span>REVENUE OS · V4 CANÔNICO</span>
           </div>
-          <div className="h-10 w-px bg-line" />
-          <div className="flex h-16 w-40 items-center justify-center">
-            <TotalTrackLogo className="h-full w-full" />
+
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setAudioEnabled(!audioEnabled);
+              if (audioEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+              }
+            }}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#14141A] hover:bg-[#1C1C24] border border-white/10 text-xs font-mono text-[#9EADC8] hover:text-[#F8F9FF] transition-all cursor-pointer"
+            title={audioEnabled ? 'Desativar imersão sonora' : 'Ativar imersão sonora'}
+          >
+            {audioEnabled ? (
+              <>
+                <Volume2 className="w-4 h-4 text-[#00D4FF] animate-pulse" />
+                <span className="hidden sm:inline">Áudio Ativo</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-4 h-4 text-[#A1A1B5]" />
+                <span className="hidden sm:inline">Mudo</span>
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="relative z-10 max-w-6xl mx-auto px-6 py-10 flex flex-col items-center text-center flex-1 justify-center">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-6 relative group cursor-pointer"
+          onClick={handleEnterSystem}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#14141A]/90 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-mono font-semibold uppercase tracking-[0.18em] mb-6 shadow-[0_0_24px_rgba(0,212,255,0.2)]">
+            <Sparkles className="w-3.5 h-3.5 text-[#FFC107]" />
+            <span>Birth Hub 360° · Ecossistema Comercial Autônomo</span>
+          </div>
+
+          <div className="flex justify-center mb-4">
+            <Logo size={108} showText={false} />
           </div>
         </motion.div>
 
-        <motion.h1 variants={staggerItem} className="max-w-2xl text-4xl font-bold leading-tight tracking-tight text-ink md:text-5xl">
-          A sua nova inteligência comercial.
-        </motion.h1>
-        <motion.p variants={staggerItem} className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-2 md:text-lg">
-          Onde dados se transformam em receita e os leads B2B mais qualificados encontram o seu negócio de forma automatizada.
-        </motion.p>
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-5 max-w-4xl"
+        >
+          <h1 className="text-4xl sm:text-6xl font-extrabold font-display tracking-tight leading-[1.08] text-[#00D4FF]">
+            BIRTH HUB <span className="text-[#FFC107]">360°</span>
+            <span className="block text-2xl sm:text-4xl mt-2 font-bold bg-gradient-to-r from-[#00D4FF] via-[#FF2D9B] to-[#FFC107] bg-clip-text text-transparent">
+              Sistema Operacional de Revenue Intelligence
+            </span>
+          </h1>
 
-        <motion.div variants={staggerItem} className="mt-10">
+          <p className="text-base sm:text-lg text-[#9EADC8] font-normal max-w-2xl mx-auto leading-relaxed">
+            Orquestração completa de CRM, prospecção B2B, cadências multicanal, forecast preditivo,
+            roleplay por voz e automações governadas por <strong className="text-[#F8F9FF]">9 agentes sintéticos oficiais</strong>.
+          </p>
+        </motion.div>
+
+        {/* Primary CTA */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 flex flex-col sm:flex-row items-center gap-4"
+        >
           <button
-            type="button"
-            onClick={() => {
-              if (audioRef.current) audioRef.current.play().catch(() => {});
-              navigate('/select-brand');
-            }}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-sm font-bold text-bg transition-transform hover:scale-[1.03] active:scale-95"
+            onClick={handleEnterSystem}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            className="group relative inline-flex items-center gap-3 px-9 py-4 rounded-2xl font-display font-bold text-base tracking-wide overflow-hidden transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] text-[#0D0D0D] bg-gradient-to-r from-[#00D4FF] via-[#FF2D9B] to-[#FFC107] shadow-[0_12px_36px_-8px_rgba(0,212,255,0.5)] cursor-pointer"
           >
-            Continuar
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            <span className="relative z-10 text-[#0D0D0D] font-extrabold">Iniciar Operação 360°</span>
+            <ArrowRight className="w-5 h-5 relative z-10 text-[#0D0D0D] transition-transform duration-300 group-hover:translate-x-1.5" />
           </button>
         </motion.div>
 
-        <motion.p variants={staggerItem} className="mt-14 text-xs font-medium tracking-wide text-ink-2">
-          Desenvolvido pelo Coordenador Comercial Marcelo do Nascimento
-        </motion.p>
-      </motion.div>
+        {/* 9 Official Synthetic Agents Showcase */}
+        <motion.div
+          initial={{ y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-12 w-full"
+        >
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#9EADC8] mb-4">
+            Esquadrão Oficial de Agentes Sintéticos · 8 Pilares + Governança
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
+            {characters.map((char) => (
+              <div
+                key={char.id}
+                onClick={handleEnterSystem}
+                className="group flex flex-col items-center p-3 rounded-2xl bg-[#14141A]/90 border border-white/10 hover:border-[#00D4FF]/50 transition-all cursor-pointer hover:-translate-y-1"
+              >
+                <CharacterAvatar character={char.id} state="idle" size="md" showStatusDot />
+                <span
+                  className="mt-2 text-xs font-display font-bold"
+                  style={{ color: char.palette.heading }}
+                >
+                  {char.name}
+                </span>
+                <span className="text-[10px] font-mono text-[#9EADC8] line-clamp-1 mt-0.5">
+                  {char.role}
+                </span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
 
-      <div className="absolute bottom-6 z-10 flex w-full flex-col items-center gap-4 px-8 text-sm text-ink-2 sm:flex-row sm:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <a
-            href="https://api.whatsapp.com/send?phone=5516981818458"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 transition-colors hover:text-ink"
-          >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Suporte: (16) 98181-8458</span>
-          </a>
-          <a href="tel:1621323790" className="flex items-center gap-2 transition-colors hover:text-ink">
-            <Phone size={16} aria-hidden="true" />
-            <span>Comercial: (16) 2132-3790</span>
-          </a>
-        </div>
-        <ul className="flex gap-4">
-          {SOCIAL_LINKS.map(({ href, label, Icon }) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="block transition-colors hover:text-ink">
-                <Icon className="h-[18px] w-[18px]" />
-              </a>
-            </li>
+        {/* Platform Capabilities Strip */}
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-4xl">
+          {[
+            { icon: Layers, label: 'CRM & Pipeline', value: 'Orbit · 360°' },
+            { icon: Cpu, label: 'Enxame Cognitivo', value: 'Core · IA Multi-Agente' },
+            { icon: Activity, label: 'Forecast & Metas', value: 'Oracle & Vanguard' },
+            { icon: ShieldCheck, label: 'Governança & RLS', value: 'Sudo · Multi-Tenant' },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#14141A]/80 border border-white/8 text-left"
+            >
+              <item.icon className="w-4 h-4 text-[#00D4FF] shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#9EADC8] truncate">
+                  {item.label}
+                </div>
+                <div className="text-xs font-mono font-semibold text-[#F8F9FF] truncate">
+                  {item.value}
+                </div>
+              </div>
+            </div>
           ))}
-        </ul>
-      </div>
-    </main>
+        </div>
+      </main>
+
+      {/* Footer Status */}
+      <footer className="relative z-10 py-4 px-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-[#9EADC8] bg-[#0D0D0D]/80">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+          <span>BIRTH HUB 360° · SISTEMA OPERACIONAL DE REVENUE INTELLIGENCE ONLINE</span>
+        </div>
+        <div>ARQUITETURA CANÔNICA V4 · LIGHT & DARK MODE</div>
+      </footer>
+    </div>
   );
-}
+};

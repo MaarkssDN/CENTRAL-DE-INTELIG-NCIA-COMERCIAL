@@ -57,4 +57,5 @@ const TAB_ROUTE_SET: Record<TabType, true> = {
     reports: true, integrations: true, knowledge: true, analytics: true, winloss: true, calendar: true,
     notifications: true, automations: true, usage: true, editor: true, team: true, settings: true,
     commercial_intelligence: true,
+    'market-intelligence': true,
 };

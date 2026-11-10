@@ -8,83 +8,72 @@ import { AtlasChatbotTrigger } from '../ui/AtlasChatbotTrigger';
 import { VoiceCommandWidget } from '../ui/VoiceCommandWidget';
 import { CommandPalette } from '../ui/CommandPalette';
 import { motion } from 'framer-motion';
-import { useBrandAccent } from '../../hooks/useBrandAccent';
 import { useNavigationBusBridge } from '../../hooks/useNavigationBusBridge';
 
 interface MainLayoutProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
-    const { isAtlas } = useBrandAccent();
-    const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    const location = useLocation();
-    // Liga o navigationBus (usado hoje pelo comando de voz) à navegação real — ver
-    // useNavigationBusBridge.ts sobre por que isto precisa ficar aqui dentro do Router.
-    useNavigationBusBridge();
-    // "/app" (dashboard) ou "/app/prospect" etc — o segmento logo após "/app" é o módulo ativo.
-    // TabType assumido aqui porque toda rota é registrada em App.tsx com um valor de TabType como
-    // path; qualquer path desconhecido já é redirecionado pra "/app" antes de chegar aqui.
-    const activeTab = (location.pathname.split('/')[2] as TabType) || 'dashboard';
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const location = useLocation();
+  useNavigationBusBridge();
 
-    // Fecha a navegação mobile sempre que o módulo ativo muda (ex.: usuário tocou num item do menu).
-    useEffect(() => {
-        setMobileNavOpen(false);
-    }, [activeTab]);
+  const activeTab = (location.pathname.split('/')[2] as TabType) || 'dashboard';
 
-    // Fecha com Escape, igual ao comportamento do Drawer/Dialog compartilhados.
-    useEffect(() => {
-        if (!mobileNavOpen) return;
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setMobileNavOpen(false);
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [mobileNavOpen]);
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [activeTab]);
 
-    return (
-        <div className="h-screen w-full flex flex-col bg-bg text-ink font-sans overflow-hidden relative transition-colors duration-500">
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileNavOpen]);
 
-            {/* BACKGROUND: superfície neutra e quente, com um brilho sutil da marca ativa */}
-            <div className="absolute inset-0 flex z-0 overflow-hidden pointer-events-none bg-bg">
-                <div className={`absolute -top-32 -right-32 w-[560px] h-[560px] rounded-full blur-[120px] opacity-40 ${isAtlas ? 'bg-atlas-orange/20' : 'bg-totaltrack-blue/20'}`} />
-                <div className={`absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full blur-[110px] opacity-30 ${isAtlas ? 'bg-atlas-yellow/10' : 'bg-sky-300/10'}`} />
-            </div>
+  return (
+    <div className="h-screen w-full flex flex-col bg-bg text-ink font-sans overflow-hidden relative transition-colors duration-500">
+      {/* Ambient Background Glow — Birth Hub 360° Neon Cyan & Pink */}
+      <div className="absolute inset-0 flex z-0 overflow-hidden pointer-events-none bg-bg">
+        <div className="absolute -top-32 -right-32 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30 bg-[#00D4FF]/15" />
+        <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full blur-[110px] opacity-25 bg-[#FF2D9B]/10" />
+      </div>
 
-            <div className="relative z-10 flex h-full w-full">
-                {/* Removemos o Header global antigo, injetamos a Sidebar contínua */}
-                <Sidebar
-                    activeTab={activeTab}
-                    mobileOpen={mobileNavOpen}
-                    onCloseMobile={() => setMobileNavOpen(false)}
-                />
-                {/* Backdrop da navegação mobile — some em telas lg+, onde a Sidebar é estática */}
-                {mobileNavOpen && (
-                    <div
-                        className="fixed inset-0 z-30 bg-ink/50 backdrop-blur-sm lg:hidden"
-                        onClick={() => setMobileNavOpen(false)}
-                        aria-hidden="true"
-                    />
-                )}
-                <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-                <AppTopbar activeTab={activeTab} onOpenMobileNav={() => setMobileNavOpen(true)} />
-                <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-transparent">
-                    <motion.div
-                        key={activeTab}
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, ease: "easeOut" }}
-                        className="flex-1 flex flex-col min-h-0 overflow-hidden"
-                    >
-                        {children}
-                    </motion.div>
-            </main>
-            <Toaster />
-            <VoiceCommandWidget />
-            <AtlasChatbotTrigger />
-            <CommandPalette />
-            </div>
-            </div>
+      <div className="relative z-10 flex h-full w-full">
+        <Sidebar
+          activeTab={activeTab}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+        />
+        {mobileNavOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-ink/50 backdrop-blur-sm lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        <div className="flex-1 flex flex-col h-full overflow-hidden relative">
+          <AppTopbar activeTab={activeTab} onOpenMobileNav={() => setMobileNavOpen(true)} />
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-transparent">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1 flex flex-col min-h-0 overflow-hidden"
+            >
+              {children}
+            </motion.div>
+          </main>
+          <Toaster />
+          <VoiceCommandWidget />
+          <AtlasChatbotTrigger />
+          <CommandPalette />
         </div>
-    );
+      </div>
+    </div>
+  );
 }

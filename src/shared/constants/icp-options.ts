@@ -14,14 +14,6 @@ export const SEGMENTO_OPTIONS = [
     'Seguradora',
 ];
 
-export const TOTALTRAC_SEGMENTO_OPTIONS = [
-    'Transportadora',
-    'Empresas de Logística',
-    'Frotas Corporativas',
-    'Transporte Refrigerado / Frigorificado',
-    'Locação de Máquinas Pesadas',
-    'Embarcador com Frota Própria'
-];
 
 // RJ e Grande SP aparecem no playbook como regiões de maior índice de roubo — prioridade de risco.
 export const LOCALIZACAO_OPTIONS = [

@@ -1,6 +1,4 @@
-
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { useBrandAccent } from '../../../hooks/useBrandAccent';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { formatMonthLabel, type MonthlyPoint } from '../analytics.api';
 
@@ -9,25 +7,21 @@ interface GlowChartProps {
   data: MonthlyPoint[];
 }
 
-// CORREÇÃO: este componente antes renderizava um array fixo hard-coded no código, rotulado como
-// "Volume de Leads (Ao Vivo)" / "Métricas em tempo real processadas pela IA" — números fictícios
-// exibidos como se fossem dados reais da organização em qualquer relatório que o abrisse.
 export function GlowChart({ data }: GlowChartProps) {
-  const { isAtlas } = useBrandAccent();
   const { theme } = useTheme();
 
-  const strokeColor = isAtlas ? '#FF5618' : '#008FCE';
-  const fillColor = isAtlas ? '#FF5618' : '#008FCE';
+  const strokeColor = theme === 'light' ? '#0284C7' : '#00D4FF';
+  const fillColor = theme === 'light' ? '#0284C7' : '#00D4FF';
   const chartData = data.map((point) => ({ ...point, name: formatMonthLabel(point.month) }));
 
   return (
-    <div className="w-full h-72 bg-white/[0.02] border border-line rounded-2xl p-6 relative group overflow-hidden shadow-2xl">
+    <div className="w-full h-72 bg-surface border border-line rounded-2xl p-6 relative group overflow-hidden shadow-2xl">
       {/* Background Glow Effect */}
-      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] rounded-full blur-[80px] opacity-20 transition-all duration-1000 ${isAtlas ? 'bg-atlas-orange' : 'bg-totaltrack-blue'} group-hover:opacity-40`} />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] rounded-full blur-[80px] opacity-20 transition-all duration-1000 bg-[#00D4FF] group-hover:opacity-40" />
 
       <div className="relative z-10 w-full h-full">
         <div className="mb-4">
-          <h3 className={`text-lg font-bold ${theme === 'light' ? 'text-slate-800' : 'text-white'}`}>Leads Ganhos por Mês</h3>
+          <h3 className="text-lg font-bold font-display text-[var(--color-heading-cyan)]">Leads Ganhos por Mês</h3>
           <p className="text-sm text-ink-2">Evolução real dos últimos {chartData.length} meses.</p>
         </div>
 
@@ -47,14 +41,14 @@ export function GlowChart({ data }: GlowChartProps) {
                     <feComposite in="SourceGraphic" in2="blur" operator="over" />
                   </filter>
                 </defs>
-                <XAxis dataKey="name" stroke={theme === 'light' ? '#cbd5e1' : '#475569'} fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke={theme === 'light' ? '#cbd5e1' : '#475569'} fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+                <XAxis dataKey="name" stroke={theme === 'light' ? '#64748b' : '#475569'} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={theme === 'light' ? '#64748b' : '#475569'} fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: theme === 'light' ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.8)',
+                    backgroundColor: theme === 'light' ? 'rgba(255,255,255,0.92)' : 'rgba(20,20,26,0.92)',
                     backdropFilter: 'blur(10px)',
                     borderRadius: '12px',
-                    border: '1px solid rgba(255,255,255,0.1)'
+                    border: '1px solid rgba(0,212,255,0.2)'
                   }}
                 />
                 <Area

@@ -1,35 +1,139 @@
-interface LogoProps {
-    variant?: 'default' | 'white' | 'symbol';
-    className?: string;
+import React, { useId } from 'react';
+import { cn } from '../lib/utils';
+
+export interface LogoProps {
+  variant?: 'default' | 'white' | 'symbol';
+  className?: string;
+  size?: number;
+  showText?: boolean;
+  subtitle?: string;
 }
 
-export function Logo({ variant = 'default', className = "h-8" }: LogoProps) {
-    const textColor = variant === 'white' ? '#FFFFFF' : '#333333';
+/**
+ * Logotipo Institucional Oficial Birth Hub 360°
+ * Suporta variant='symbol' (emblema orbital) e variant='default'|'white' (horizontal com wordmark).
+ */
+export const Logo: React.FC<LogoProps> = ({
+  variant = 'default',
+  className = 'h-8',
+  size,
+  showText,
+  subtitle = 'Revenue Intelligence OS',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const isSymbolOnly = variant === 'symbol' || showText === false;
 
-    if (variant === 'symbol') {
-        return (
-            <svg viewBox="0 0 252 175" className={className} xmlns="http://www.w3.org/2000/svg">
-                <g fill="#FF5618">
-                    <polygon points="153.4 87.56 167.65 62.87 167.68 62.85 178.13 44.72 178.11 44.68 178.15 44.68 203.95 0 182.97 0 152.31 0 110.4 0 99.17 0 73.37 44.68 73.35 44.72 62.87 62.87 48.62 87.56 48.41 87.94 0 171.76 83.81 171.76 104.78 171.76 125.74 135.49 125.76 135.44 153.19 87.94 153.4 87.56" />
-                    <polygon points="203.07 87.94 175.75 87.94 153.9 125.79 153.9 125.83 137.02 155.01 146.7 171.76 209.57 171.76 251.48 171.76 203.07 87.94" />
-                </g>
-            </svg>
-        );
-    }
+  const symbolSvg = (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Birth Hub 360°"
+      className={cn(size ? 'shrink-0' : className, 'drop-shadow-[0_0_14px_rgba(0,212,255,0.28)]')}
+    >
+      <title>Birth Hub 360° — Símbolo Oficial</title>
+      <defs>
+        <linearGradient id={`bh-o0-${uid}`} gradientUnits="userSpaceOnUse" x1="127.14" y1="46.00" x2="199.44" y2="87.75">
+          <stop offset="0" stopColor="#00D4FF" />
+          <stop offset="1" stopColor="#FF2D9B" />
+        </linearGradient>
+        <linearGradient id={`bh-o1-${uid}`} gradientUnits="userSpaceOnUse" x1="198.58" y1="86.26" x2="198.58" y2="169.74">
+          <stop offset="0" stopColor="#FF2D9B" />
+          <stop offset="1" stopColor="#FFC107" />
+        </linearGradient>
+        <linearGradient id={`bh-o2-${uid}`} gradientUnits="userSpaceOnUse" x1="199.44" y1="168.25" x2="127.14" y2="210.00">
+          <stop offset="0" stopColor="#FFC107" />
+          <stop offset="1" stopColor="#00D4FF" />
+        </linearGradient>
+        <linearGradient id={`bh-o3-${uid}`} gradientUnits="userSpaceOnUse" x1="128.86" y1="210.00" x2="56.56" y2="168.25">
+          <stop offset="0" stopColor="#00D4FF" />
+          <stop offset="1" stopColor="#3B82F6" />
+        </linearGradient>
+        <linearGradient id={`bh-o4-${uid}`} gradientUnits="userSpaceOnUse" x1="57.42" y1="169.74" x2="57.42" y2="86.26">
+          <stop offset="0" stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#8B7DFF" />
+        </linearGradient>
+        <linearGradient id={`bh-o5-${uid}`} gradientUnits="userSpaceOnUse" x1="56.56" y1="87.75" x2="128.86" y2="46.00">
+          <stop offset="0" stopColor="#8B7DFF" />
+          <stop offset="1" stopColor="#00D4FF" />
+        </linearGradient>
+        <linearGradient id={`bh-bar-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#00D4FF" />
+          <stop offset="0.45" stopColor="#FF2D9B" stopOpacity="0.25" />
+          <stop offset="0.55" stopColor="#FFC107" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#FFC107" />
+        </linearGradient>
+        <radialGradient id={`bh-sheen-${uid}`} cx="0.3" cy="0.25" r="0.55">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`bh-core-shade-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000000" stopOpacity="0.55" />
+          <stop offset="0.42" stopColor="#000000" stopOpacity="0" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.06" />
+        </linearGradient>
+      </defs>
+      <g>
+        <circle
+          cx="128.0"
+          cy="128.0"
+          r="118.12"
+          fill="none"
+          stroke="#FFC107"
+          strokeWidth="11.77"
+          opacity="0.6"
+          strokeDasharray="1.44 10.93"
+        />
+        <g fill="none" strokeWidth="16.0">
+          <path stroke={`url(#bh-o0-${uid})`} d="M127.14 46.00 A82.0 82.0 0 0 1 199.44 87.75" />
+          <path stroke={`url(#bh-o1-${uid})`} d="M198.58 86.26 A82.0 82.0 0 0 1 198.58 169.74" />
+          <path stroke={`url(#bh-o2-${uid})`} d="M199.44 168.25 A82.0 82.0 0 0 1 127.14 210.00" />
+          <path stroke={`url(#bh-o3-${uid})`} d="M128.86 210.00 A82.0 82.0 0 0 1 56.56 168.25" />
+          <path stroke={`url(#bh-o4-${uid})`} d="M57.42 169.74 A82.0 82.0 0 0 1 57.42 86.26" />
+          <path stroke={`url(#bh-o5-${uid})`} d="M56.56 87.75 A82.0 82.0 0 0 1 128.86 46.00" />
+        </g>
+        <circle cx="128.0" cy="128.0" r="90" fill={`url(#bh-sheen-${uid})`} />
+        <circle cx="128.0" cy="128.0" r="74.0" fill="#0D0D0D" />
+        <circle cx="128.0" cy="128.0" r="74.0" fill={`url(#bh-core-shade-${uid})`} />
+        <circle cx="128.0" cy="128.0" r="61.5" fill="none" stroke="#FFC107" strokeWidth="5.0" />
+        <rect x="64.0" y="126.5" width="128.0" height="3.0" fill={`url(#bh-bar-${uid})`} />
+        <path
+          fill="#F8F9FF"
+          transform="matrix(0.0740 0 0 -0.0740 104.45 154.20)"
+          d="M450.4 707Q574.2 707 627.9 670.8Q681.6 634.6 681.6 573.4Q681.6 520.8 646.8 476.7Q612 432.6 547 404.5Q482 376.4 391 370.8Q511 369.4 573.8 326.1Q636.6 282.8 636.6 218.2Q636.6 165.8 612.2 125.1Q587.8 84.4 543.2 56.4Q498.6 28.4 436 14.2Q373.4 0 297 0Q267.8 0 227.6 1.5Q187.4 3 121 3Q94.8 3 63.8 2.5Q32.8 2 3.7 1.5Q-25.4 1 -45 0L-41 20Q-7 22 12 28Q31 34 42 52Q53 70 62 106L194 602Q201.8 632.8 202.4 651.3Q203 669.8 188.5 678.5Q174 687.2 135 688L140 708Q159.6 707 188.2 706.5Q216.8 706 247.7 705.5Q278.6 705 303 705Q353.2 705 385.7 706Q418.2 707 450.4 707ZM266 359 270 376H339.2Q393.8 376 430.6 407.9Q467.4 439.8 486.2 490.8Q505 541.8 505 596.8Q505 636.6 491.5 662.3Q478 688 438.6 688Q413 688 401 674.1Q389 660.2 378 617L243 106Q238.2 86.4 235.7 67.1Q233.2 47.8 242.2 35.4Q251.2 23 278.8 23Q331.6 23 368.9 53.4Q406.2 83.8 426.6 132.9Q447 182 447 237.2Q447 270.4 437.2 297.9Q427.4 325.4 404.3 342.2Q381.2 359 341.6 359Z"
+        />
+      </g>
+    </svg>
+  );
 
-    return (
-        <svg viewBox="0 0 800 175" className={className} xmlns="http://www.w3.org/2000/svg">
-            <g fill={textColor}>
-                <path d="M403.66,171.69l-10-28.49h-57l-9.78,28.49H294.09L350.17,21.5h29.14L437.2,171.69ZM365,61.19l-18.66,53.73H383.9Z" />
-                <path d="M494.61,145.14h13.58v26.55H487q-18.16,0-28.69-10.53t-10.53-28.89v-47h-21.4V78.88L472.8,32.47h4.35V61.31h31v24H477.65v43q0,8.08,4.39,12.47t12.57,4.39" />
-                <rect x="529.49" y="21.5" width="29.84" height="150.2" />
-                <path d="M670.83,61.12h22.36V171.49H669.73l-2.59-9.88q-15.07,13.17-35.73,13.17a58.64,58.64,0,0,1-29.64-7.58,54.09,54.09,0,0,1-20.76-21,60.29,60.29,0,0,1-7.48-29.89A59.58,59.58,0,0,1,581,86.61a53.89,53.89,0,0,1,20.76-20.85,58.92,58.92,0,0,1,29.64-7.54q21.06,0,36.23,13.47ZM612.3,137.91q8.54,8.63,21.51,8.63t21.5-8.58q8.54-8.58,8.54-21.66t-8.54-21.65q-8.52-8.58-21.5-8.59T612.3,94.7q-8.53,8.63-8.53,21.6t8.53,21.61" />
-                <path d="M753.69,174.78q-20.75,0-33.48-10.82t-12.82-28.6h29q.11,7.09,5.14,10.88T754.89,150A20.3,20.3,0,0,0,766,147.14a9.17,9.17,0,0,0,4.54-8.18,7.43,7.43,0,0,0-1.55-4.69,11.43,11.43,0,0,0-4.84-3.35,43.86,43.86,0,0,0-6.48-2.09q-3.2-.75-8.39-1.65-4.68-.8-7.88-1.45t-7.73-1.94a44.3,44.3,0,0,1-7.64-2.85,43.08,43.08,0,0,1-6.54-4.14,23,23,0,0,1-5.49-5.74,29.62,29.62,0,0,1-3.39-7.63,34.21,34.21,0,0,1-1.35-9.88,31.18,31.18,0,0,1,12.28-25.5q12.27-9.82,32.13-9.83t32,10.13q12.07,10.13,12.17,26.7H769.56q-.09-6.49-4.44-9.78T752.9,82q-6.9,0-10.83,2.9a9.07,9.07,0,0,0-3.94,7.68,7.92,7.92,0,0,0,.64,3.25,5.9,5.9,0,0,0,2.3,2.49q1.65,1,3.09,1.8a22.06,22.06,0,0,0,4.39,1.49c2,.5,3.56.87,4.79,1.1l5.64,1q16.07,2.89,23.16,6,17.86,8,17.86,27.94,0,16.86-12.67,27t-33.64,10.12" />
-            </g>
-            <g fill="#FF5618">
-                <polygon points="153.4 87.56 167.65 62.87 167.68 62.85 178.13 44.72 178.11 44.68 178.15 44.68 203.95 0 182.97 0 152.31 0 110.4 0 99.17 0 73.37 44.68 73.35 44.72 62.87 62.87 48.62 87.56 48.41 87.94 0 171.76 83.81 171.76 104.78 171.76 125.74 135.49 125.76 135.44 153.19 87.94 153.4 87.56" />
-                <polygon points="203.07 87.94 175.75 87.94 153.9 125.79 153.9 125.83 137.02 155.01 146.7 171.76 209.57 171.76 251.48 171.76 203.07 87.94" />
-            </g>
-        </svg>
-    );
-}
+  if (isSymbolOnly) {
+    return symbolSvg;
+  }
+
+  return (
+    <div className={cn('inline-flex items-center gap-2.5 select-none', size ? className : '')}>
+      <div className={size ? '' : 'h-8 w-8 shrink-0'}>
+        {React.cloneElement(symbolSvg, {
+          width: size ?? 34,
+          height: size ?? 34,
+          className: 'shrink-0 drop-shadow-[0_0_12px_rgba(0,212,255,0.28)]',
+        })}
+      </div>
+      <div className="flex flex-col leading-none">
+        <div className="font-display font-bold tracking-tight text-base flex items-baseline gap-1">
+          <span className="text-ink">BIRTH</span>
+          <span className="text-[#00D4FF]">HUB</span>
+          <span className="text-[#FFC107] font-mono text-xs font-bold">360°</span>
+        </div>
+        {subtitle && (
+          <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-ink-2 mt-0.5">
+            {subtitle}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
