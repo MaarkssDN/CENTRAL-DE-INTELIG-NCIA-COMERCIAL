@@ -82,30 +82,15 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
           }}
         />
       ) : (
-        /* Fallback SVG vetorial local oficialmente aprovado */
         <svg
           viewBox="0 0 64 64"
           fill="none"
           aria-hidden="true"
           className="bh-character__svg relative z-10 w-full h-full"
         >
-          <circle
-            cx="32"
-            cy="32"
-            r="26"
-            stroke={def.palette.primary}
-            strokeWidth="2.5"
-            strokeDasharray="10 6"
-          />
-          <circle
-            cx="32"
-            cy="32"
-            r="17"
-            stroke={def.palette.secondary}
-            strokeWidth="2"
-            opacity="0.85"
-          />
-          <circle cx="32" cy="32" r="7" fill={def.palette.primary} />
+          <rect x="4" y="4" width="56" height="56" rx="14" fill="#264653" stroke={def.palette.primary} strokeWidth="2.2" />
+          <path d="M18 40L32 18L46 40H18Z" fill={def.palette.primary} fillOpacity="0.28" stroke={def.palette.primary} strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="32" cy="34" r="5" fill={def.palette.secondary} />
         </svg>
       )}
 
@@ -118,16 +103,14 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
           )}
           style={{
             backgroundColor: expr.statusColor,
-            boxShadow: `0 0 8px ${expr.statusColor}`,
           }}
         />
       )}
 
       {showBadge && (
         <span
-          className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap border"
+          className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap border bg-surface"
           style={{
-            backgroundColor: '#14141A',
             color: def.palette.heading,
             borderColor: `rgba(${def.palette.primaryRgb}, 0.45)`,
           }}

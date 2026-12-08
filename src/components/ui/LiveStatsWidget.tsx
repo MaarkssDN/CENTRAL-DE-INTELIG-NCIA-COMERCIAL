@@ -6,7 +6,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Building2, Users, TrendingUp, Activity, Wifi, WifiOff, Loader2, RotateCw } from 'lucide-react';
+import { Loader2, RotateCw } from 'lucide-react';
+import {
+  NavCompaniesIcon,
+  NavDecisionMakersIcon,
+  NavAnalyticsIcon,
+  NavAgendaIcon,
+  LiveConnectedIcon,
+  LiveOfflineIcon,
+} from '../icons/PremiumIcons';
 import { analyticsDB } from '../../lib/db';
 import { Badge } from './Badge';
 import { WindowCard } from './WindowCard';
@@ -66,25 +74,25 @@ export function LiveStatsWidget() {
     {
       label: 'Empresas',
       value: stats?.totalCompanies ?? 0,
-      icon: <Building2 className="w-5 h-5 text-[#2A9D8F]" />,
+      icon: <NavCompaniesIcon size={21} className="text-[#2A9D8F]" />,
       color: 'text-[var(--color-title)]',
     },
     {
       label: 'Contatos',
       value: stats?.totalContacts ?? 0,
-      icon: <Users className="w-5 h-5 text-[var(--color-title)]" />,
+      icon: <NavDecisionMakersIcon size={21} className="text-[var(--color-title)]" />,
       color: 'text-[var(--color-title)]',
     },
     {
       label: 'Leads Ativos',
       value: stats?.totalLeads ?? 0,
-      icon: <TrendingUp className="w-5 h-5 text-[var(--color-subtitle)]" />,
+      icon: <NavAnalyticsIcon size={21} className="text-[var(--color-subtitle)]" />,
       color: 'text-[var(--color-title)]',
     },
     {
       label: 'Atividades',
       value: stats?.totalActivities ?? 0,
-      icon: <Activity className="w-5 h-5 text-[#E76F51]" />,
+      icon: <NavAgendaIcon size={21} className="text-[#E76F51]" />,
       color: 'text-[var(--color-title)]',
     },
   ];
@@ -117,9 +125,9 @@ export function LiveStatsWidget() {
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : connected ? (
-                <Wifi className="w-3.5 h-3.5" />
+                <LiveConnectedIcon size={15} />
               ) : (
-                <WifiOff className="w-3.5 h-3.5" />
+                <LiveOfflineIcon size={15} />
               )}
               <span>{loading ? 'Conectando...' : connected ? 'PostgreSQL Conectado' : 'Modo Offline'}</span>
             </Badge>

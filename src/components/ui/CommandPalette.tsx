@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, type ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Search, CornerDownLeft, ArrowUp, ArrowDown, Building2, Users, Activity,
@@ -15,7 +15,7 @@ type ResultItem = {
     group: 'Ações rápidas' | 'Navegar' | 'Empresas' | 'Decisores';
     label: string;
     sublabel?: string;
-    icon: typeof Search;
+    icon: ComponentType<{ className?: string; size?: number }>;
     onSelect: () => void;
 };
 

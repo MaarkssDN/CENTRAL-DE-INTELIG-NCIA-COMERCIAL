@@ -1,5 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Clock, Calendar as CalendarIcon, CheckCircle2, Sparkles, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import {
+  ChronometerIcon,
+  NavCalendarIcon,
+  ActTaskIcon,
+  NavAiHubIcon,
+} from '../icons/PremiumIcons';
 import { useActivities } from '../../hooks/useDatabase';
 import { WindowCard } from './WindowCard';
 
@@ -39,15 +45,15 @@ export function ClockCalendarWidget() {
       {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-line mb-4">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2A9D8F] to-[#E76F51] flex items-center justify-center text-[#FEF8E8] shadow-card">
-          <Clock className="w-5 h-5" />
+          <ChronometerIcon size={21} />
         </div>
         <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] capitalize font-semibold">{dayName}, {fullDate}</p>
       </div>
 
       {/* Relógio Ao Vivo */}
       <div className="p-6 rounded-[8px] bg-surface-2 border border-line relative overflow-hidden text-center sm:text-left">
-        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--color-subtitle)] mb-1 flex items-center justify-center sm:justify-start gap-1">
-          <Sparkles className="w-3 h-3 text-[var(--color-title)]" /> Fuso Horário Oficial (Horário de Brasília)
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--color-subtitle)] mb-1 flex items-center justify-center sm:justify-start gap-1.5">
+          <NavAiHubIcon size={14} className="text-[var(--color-title)]" /> Fuso Horário Oficial (Horário de Brasília)
         </span>
         <div className="flex items-baseline justify-center sm:justify-start gap-1 font-mono tabular-nums">
           <span className="text-5xl font-black text-[var(--color-title)] tracking-tight">{hours}:{minutes}</span>
@@ -59,7 +65,7 @@ export function ClockCalendarWidget() {
       <div className="mt-6 space-y-3">
         <div className="flex items-center justify-between text-xs font-bold capitalize">
           <h4 className="flex items-center gap-1.5 text-sm font-black text-[var(--color-title)]">
-            <CalendarIcon className="w-4 h-4 text-brand" /> {currentMonthName} {time.getFullYear()}
+            <NavCalendarIcon size={18} className="text-brand" /> {currentMonthName} {time.getFullYear()}
           </h4>
           <span className="text-[10px] text-[var(--color-subtitle)] bg-surface-2 px-2 py-0.5 rounded border border-line">
             Clique num dia para ver detalhes
@@ -104,7 +110,7 @@ export function ClockCalendarWidget() {
       {/* Compromissos do Dia Selecionado */}
       <div className="mt-5 space-y-3">
         <h4 className="font-bold text-[var(--color-title)] text-xs uppercase tracking-wider flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-brand" /> Compromissos do Dia {selectedDate}
+          <ActTaskIcon size={16} className="text-brand" /> Compromissos do Dia {selectedDate}
         </h4>
         {eventsError ? (
           <div className="flex items-center justify-between gap-3">

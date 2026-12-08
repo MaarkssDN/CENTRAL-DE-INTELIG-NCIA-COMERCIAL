@@ -1,4 +1,10 @@
-import { Search, Bell, Sun, Moon, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
+import {
+  NavProspectIcon,
+  NavNotificationsIcon,
+  SunThemeIcon,
+  MoonThemeIcon,
+} from '../icons/PremiumIcons';
 import { TabType, TAB_META } from './tabMeta';
 import { useLiveClock } from '../../hooks/useLiveClock';
 import { useAuth } from '../../contexts/AuthContext';
@@ -63,7 +69,7 @@ export function AppTopbar({ activeTab, onOpenMobileNav }: AppTopbarProps) {
         onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
         className="ml-2 hidden max-w-sm flex-1 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[var(--color-subtitle)] transition-colors hover:border-brand hover:text-[var(--color-title)] lg:flex cursor-pointer"
       >
-        <Search className="h-4 w-4 shrink-0 text-brand" />
+        <NavProspectIcon size={17} className="shrink-0 text-brand" />
         <span className="text-sm">Buscar empresa, decisor ou comando…</span>
         <kbd className="ml-auto rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[var(--color-title)]">
           ⌘K
@@ -84,9 +90,9 @@ export function AppTopbar({ activeTab, onOpenMobileNav }: AppTopbarProps) {
           title={`Mudar para modo ${theme === 'dark' ? 'claro' : 'escuro'}`}
         >
           {theme === 'dark' ? (
-            <Sun className="h-5 w-5 text-[#E9C46A]" />
+            <SunThemeIcon size={20} className="text-[#E9C46A]" />
           ) : (
-            <Moon className="h-5 w-5 text-[#1B7A6E]" />
+            <MoonThemeIcon size={20} className="text-[#1B7A6E]" />
           )}
         </button>
 
@@ -95,8 +101,7 @@ export function AppTopbar({ activeTab, onOpenMobileNav }: AppTopbarProps) {
           className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-subtitle)] transition-colors hover:bg-surface-2"
           aria-label="Notificações"
         >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#E76F51]" />
+          <NavNotificationsIcon size={20} />
         </button>
 
         <div

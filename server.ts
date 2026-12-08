@@ -13,6 +13,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { extractClientIp } from './src/shared/middlewares/rateLimitKey.js';
 import { RedisStore, type RedisReply } from 'rate-limit-redis';
 import { rateLimiterConnection, queuesEnabled } from './src/lib/queue/redis.js';
 import path from 'path';
@@ -170,6 +171,7 @@ async function startServer() {
         max: env.API_RATE_LIMIT_MAX,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => ipKeyGenerator(extractClientIp(req)),
         // Sem queuesEnabled (nenhum Redis configurado), a conexão já esgotou as retries e fica
         // permanentemente "closed" — usar RedisStore nesse estado faz TODA requisição rejeitar
         // com throw em vez de aplicar o limite, derrubando a rota inteira (inclusive health
@@ -197,7 +199,7 @@ async function startServer() {
         // ipKeyGenerator normaliza/trunca IPv6 corretamente pro fallback (sem isso, express-rate-limit
         // v8 recusa a config na subida: "Custom keyGenerator appears to use request IP without
         // calling the ipKeyGenerator helper... could allow IPv6 users to bypass limits").
-        keyGenerator: (req) => (req as AuthRequest).user?.organizationId || ipKeyGenerator(req.ip || 'unknown'),
+        keyGenerator: (req) => (req as AuthRequest).user?.organizationId || ipKeyGenerator(extractClientIp(req)),
         // Ver comentário do apiLimiter acima sobre o `&& queuesEnabled`.
         store: env.NODE_ENV === 'production' && queuesEnabled ? new RedisStore({
             sendCommand: sendRateLimitCommand,
@@ -222,6 +224,7 @@ async function startServer() {
         max: env.AUTH_RATE_LIMIT_MAX,
         standardHeaders: true,
         legacyHeaders: false,
+        keyGenerator: (req) => ipKeyGenerator(extractClientIp(req)),
         // get-session e o callback OAuth (GET) são checagens/redirecionamentos disparados
         // automaticamente pelo better-auth a cada carregamento de página — não são o vetor
         // de força bruta que este limiter existe para conter. Só POST (sign-in/sign-up/social)

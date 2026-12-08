@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { extractClientIp } from '../../../shared/middlewares/rateLimitKey.js';
 import { container } from '../../../shared/di/container.js';
 import { requireRole } from '../../../shared/middlewares/requireRole.js';
 import { COMMERCIAL_INTELLIGENCE_ROLES } from '../../../lib/auth/authorization.js';
@@ -26,7 +27,7 @@ const aiLimiter = rateLimit({
     max: env.AI_RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => (req as AuthRequest).user?.organizationId || ipKeyGenerator(req.ip || 'unknown'),
+    keyGenerator: (req) => (req as AuthRequest).user?.organizationId || ipKeyGenerator(extractClientIp(req)),
     message: { success: false, error: 'Muitas chamadas de IA para esta organização — tente novamente em alguns minutos.' },
 });
 

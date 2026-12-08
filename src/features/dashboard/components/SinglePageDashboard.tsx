@@ -1,9 +1,22 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { AlertTriangle } from 'lucide-react';
 import {
-    Radar, KanbanSquare, TrendingUp, Handshake, Clock,
-    Phone, Mail, MessageCircle, Users, MapPin, RefreshCw, CheckSquare, Activity as ActivityIcon, AlertTriangle,
-} from 'lucide-react';
+    NavProspectIcon,
+    NavPipelineIcon,
+    NavDecisionMakersIcon,
+    NavAgendaIcon,
+    KpiLeadsIcon,
+    KpiConversionIcon,
+    KpiPendingIcon,
+    KpiClosedIcon,
+    ActPhoneIcon,
+    ActMailIcon,
+    ActWhatsAppIcon,
+    ActVisitIcon,
+    ActFollowUpIcon,
+    ActTaskIcon,
+} from '../../../components/icons/PremiumIcons';
 import { ClockCalendarWidget } from '../../../components/ui/ClockCalendarWidget';
 import { LiveStatsWidget } from '../../../components/ui/LiveStatsWidget';
 import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
@@ -12,13 +25,13 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useAnalytics, useActivities } from '../../../hooks/useDatabase';
 
 const TYPE_ICONS: Record<string, React.JSX.Element> = {
-    'ligação': <Phone className="w-4 h-4" />,
-    'e-mail': <Mail className="w-4 h-4" />,
-    'whatsapp': <MessageCircle className="w-4 h-4" />,
-    'reunião': <Users className="w-4 h-4" />,
-    'visita': <MapPin className="w-4 h-4" />,
-    'follow-up': <RefreshCw className="w-4 h-4" />,
-    'tarefa': <CheckSquare className="w-4 h-4" />,
+    'ligação': <ActPhoneIcon size={17} />,
+    'e-mail': <ActMailIcon size={17} />,
+    'whatsapp': <ActWhatsAppIcon size={17} />,
+    'reunião': <NavDecisionMakersIcon size={17} />,
+    'visita': <ActVisitIcon size={17} />,
+    'follow-up': <ActFollowUpIcon size={17} />,
+    'tarefa': <ActTaskIcon size={17} />,
 };
 
 function greeting() {
@@ -45,22 +58,22 @@ export function SinglePageDashboard() {
         {
             label: 'Leads Qualificados',
             value: stats ? stats.totalLeads.toLocaleString('pt-BR') : '—',
-            icon: <Radar className="w-5 h-5" />,
+            icon: <KpiLeadsIcon size={21} />,
         },
         {
             label: 'Taxa de Conversão',
             value: stats ? `${stats.conversionRate.toFixed(1)}%` : '—',
-            icon: <Handshake className="w-5 h-5" />,
+            icon: <KpiConversionIcon size={21} />,
         },
         {
             label: 'Atividades Pendentes',
             value: stats ? stats.pendingActivities.toLocaleString('pt-BR') : '—',
-            icon: <TrendingUp className="w-5 h-5" />,
+            icon: <KpiPendingIcon size={21} />,
         },
         {
             label: 'Fechados no Mês',
             value: stats ? stats.closedThisMonth.toLocaleString('pt-BR') : '—',
-            icon: <Clock className="w-5 h-5" />,
+            icon: <KpiClosedIcon size={21} />,
         },
     ];
 
@@ -83,13 +96,13 @@ export function SinglePageDashboard() {
                             onClick={() => navigate('/app/prospect')}
                             className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#2A9D8F] text-[#FEF8E8] shadow-card hover:brightness-110 transition-all cursor-pointer"
                         >
-                            <Radar className="w-4 h-4" /> Nova varredura
+                            <NavProspectIcon size={17} /> Nova varredura
                         </button>
                         <button
                             onClick={() => navigate('/app/crm')}
                             className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-surface border border-line text-[var(--color-title)] hover:bg-surface-2 transition-all cursor-pointer"
                         >
-                            <KanbanSquare className="w-4 h-4" /> Abrir pipeline
+                            <NavPipelineIcon size={17} /> Abrir pipeline
                         </button>
                     </div>
                 </div>
@@ -162,7 +175,7 @@ export function SinglePageDashboard() {
                             {sortedAgenda.map((a) => (
                                 <div key={a.id} className="flex items-start gap-3 p-3.5 rounded-[8px] bg-surface-2 border border-line">
                                     <div className="p-2 rounded-lg bg-surface border border-line text-[var(--color-title)] shrink-0">
-                                        {TYPE_ICONS[a.type?.toLowerCase()] ?? <ActivityIcon className="w-4 h-4" />}
+                                        {TYPE_ICONS[a.type?.toLowerCase()] ?? <NavAgendaIcon size={17} />}
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-xs font-mono font-bold text-brand">{a.time || '—'}</p>

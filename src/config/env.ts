@@ -39,7 +39,7 @@ const envSchema = z.object({
   // cota sem enfraquecer o valor padrão de produção.
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   JSON_BODY_LIMIT: z.string().default('2mb'),
-  TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  TRUST_PROXY: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
   EXPOSE_METRICS: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   ENABLE_SEARCH: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   // DOC-002: documentação OpenAPI (/api-docs, Swagger UI). Default false — a rota só é montada
