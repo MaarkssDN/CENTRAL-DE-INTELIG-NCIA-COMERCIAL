@@ -1,93 +1,143 @@
-import type { LeadStatus, CompanyStatus, ActivityType, ActivityStatus } from './zod';
+export type AutomationTriggerLabel =
+  | 'Lead criado'
+  | 'Lead mudou de status'
+  | 'Atividade concluída';
 
-// O schema.prisma usa identificadores de enum (ex: Lead_Recebido) com @map para o texto
-// exibido na UI (ex: "Lead Recebido"). Este módulo faz a ponte entre os dois mundos:
-// o resto do sistema (zod, frontend, rotas) só conhece o texto exibido.
+export type AutomationActionLabel =
+  | 'Notificar equipe'
+  | 'Criar atividade'
+  | 'Ligar via SDR de Voz';
 
-const LEAD_STATUS_TO_PRISMA: Record<LeadStatus, string> = {
-    'Lead Recebido': 'Lead_Recebido',
-    'Cadência Iniciada': 'Cadencia_Iniciada',
-    'Qualificação (SDR)': 'Qualificacao_SDR',
-    'Reunião Agendada': 'Reuniao_Agendada',
-    'Lead Desqualificado': 'Lead_Desqualificado',
-    'Convertido em Oportunidade': 'Convertido_em_Oportunidade',
-    'Nova Oportunidade': 'Nova_Oportunidade',
-    'Proposta Enviada': 'Proposta_Enviada',
-    'Call/Visita Agendada': 'Call_Visita_Agendada',
-    'Piloto VTECH': 'Piloto_VTECH',
-    'Piloto Atlas Profile': 'Piloto_Atlas_Profile',
-    'Piloto Atlas Profile - Concluído': 'Piloto_Atlas_Profile_Concluido',
-    'Piloto Atlas Profile - Cancelado': 'Piloto_Atlas_Profile_Cancelado',
-    'Piloto Logística': 'Piloto_Logistica',
-    'Piloto Logístico - Concluído': 'Piloto_Logistico_Concluido',
-    'Piloto Logístico - Cancelado': 'Piloto_Logistico_Cancelado',
-    'Negócios Perdidos': 'Negocios_Perdidos',
-    'Negócios Ganhos': 'Negocios_Ganhos',
+const LEAD_STATUS_TO_PRISMA: Record<string, string> = {
+  'Lead Recebido': 'Lead_Recebido',
+  'Cadência Iniciada': 'Cadencia_Iniciada',
+  'Qualificação (SDR)': 'Qualificacao_SDR',
+  'Reunião Agendada': 'Reuniao_Agendada',
+  'Lead Desqualificado': 'Lead_Desqualificado',
+  'Convertido em Oportunidade': 'Convertido_em_Oportunidade',
+  'Nova Oportunidade': 'Nova_Oportunidade',
+  'Proposta Enviada': 'Proposta_Enviada',
+  'Call/Visita Agendada': 'Call_Visita_Agendada',
+  'Piloto VTECH': 'Piloto_VTECH',
+  'Piloto Atlas Profile': 'Piloto_Atlas_Profile',
+  'Piloto Atlas Profile - Concluído': 'Piloto_Atlas_Profile_Concluido',
+  'Piloto Atlas Profile - Cancelado': 'Piloto_Atlas_Profile_Cancelado',
+  'Piloto Logística': 'Piloto_Logistica',
+  'Piloto Logístico - Concluído': 'Piloto_Logistico_Concluido',
+  'Piloto Logístico - Cancelado': 'Piloto_Logistico_Cancelado',
+  'Negócios Perdidos': 'Negocios_Perdidos',
+  'Negócios Ganhos': 'Negocios_Ganhos',
 };
 
-const COMPANY_STATUS_TO_PRISMA: Record<CompanyStatus, string> = {
-    Ativo: 'Ativo',
-    Inativo: 'Inativo',
-    'Em análise': 'Em_analise',
+const LEAD_STATUS_FROM_PRISMA: Record<string, string> = Object.fromEntries(
+  Object.entries(LEAD_STATUS_TO_PRISMA).map(([k, v]) => [v, k]),
+);
+
+const COMPANY_STATUS_TO_PRISMA: Record<string, string> = {
+  Ativo: 'Ativo',
+  Inativo: 'Inativo',
+  'Em análise': 'Em_analise',
 };
 
-const ACTIVITY_TYPE_TO_PRISMA: Record<ActivityType, string> = {
-    'Ligação': 'Ligacao',
-    WhatsApp: 'WhatsApp',
-    'E-mail': 'Email',
-    'Reunião': 'Reuniao',
-    'Follow-up': 'Follow_up',
-    Visita: 'Visita',
-    Tarefa: 'Tarefa',
+const COMPANY_STATUS_FROM_PRISMA: Record<string, string> = {
+  Ativo: 'Ativo',
+  Inativo: 'Inativo',
+  Em_analise: 'Em análise',
 };
 
-const ACTIVITY_STATUS_TO_PRISMA: Record<ActivityStatus, string> = {
-    Pendente: 'Pendente',
-    'Em andamento': 'Em_andamento',
-    'Concluída': 'Concluida',
-    Cancelada: 'Cancelada',
+const ACTIVITY_TYPE_TO_PRISMA: Record<string, string> = {
+  Ligação: 'Ligacao',
+  WhatsApp: 'WhatsApp',
+  'E-mail': 'Email',
+  Reunião: 'Reuniao',
+  'Follow-up': 'Follow_up',
+  Visita: 'Visita',
+  Tarefa: 'Tarefa',
 };
 
-export type AutomationTriggerLabel = 'Lead criado' | 'Lead mudou de status' | 'Atividade concluída';
-export type AutomationActionLabel = 'Notificar equipe' | 'Criar atividade' | 'Ligar via SDR de Voz';
+const ACTIVITY_TYPE_FROM_PRISMA: Record<string, string> = Object.fromEntries(
+  Object.entries(ACTIVITY_TYPE_TO_PRISMA).map(([k, v]) => [v, k]),
+);
 
-const AUTOMATION_TRIGGER_TO_PRISMA: Record<AutomationTriggerLabel, string> = {
-    'Lead criado': 'Lead_Criado',
-    'Lead mudou de status': 'Lead_Mudou_Status',
-    'Atividade concluída': 'Atividade_Concluida',
+const ACTIVITY_STATUS_TO_PRISMA: Record<string, string> = {
+  Pendente: 'Pendente',
+  'Em andamento': 'Em_andamento',
+  Concluída: 'Concluida',
+  Cancelada: 'Cancelada',
 };
 
-const AUTOMATION_ACTION_TO_PRISMA: Record<AutomationActionLabel, string> = {
-    'Notificar equipe': 'Notificar_Equipe',
-    'Criar atividade': 'Criar_Atividade',
-    'Ligar via SDR de Voz': 'Ligar_SDR_Voz',
+const ACTIVITY_STATUS_FROM_PRISMA: Record<string, string> = Object.fromEntries(
+  Object.entries(ACTIVITY_STATUS_TO_PRISMA).map(([k, v]) => [v, k]),
+);
+
+const AUTOMATION_TRIGGER_TO_PRISMA: Record<string, string> = {
+  'Lead criado': 'Lead_Criado',
+  'Lead mudou de status': 'Lead_Mudou_Status',
+  'Atividade concluída': 'Atividade_Concluida',
 };
 
-function invert(map: Record<string, string>): Record<string, string> {
-    return Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k]));
+const AUTOMATION_TRIGGER_FROM_PRISMA: Record<string, AutomationTriggerLabel> = {
+  Lead_Criado: 'Lead criado',
+  Lead_Mudou_Status: 'Lead mudou de status',
+  Atividade_Concluida: 'Atividade concluída',
+};
+
+const AUTOMATION_ACTION_TO_PRISMA: Record<string, string> = {
+  'Notificar equipe': 'Notificar_Equipe',
+  'Criar atividade': 'Criar_Atividade',
+  'Ligar via SDR de Voz': 'Ligar_SDR_Voz',
+};
+
+const AUTOMATION_ACTION_FROM_PRISMA: Record<string, AutomationActionLabel> = {
+  Notificar_Equipe: 'Notificar equipe',
+  Criar_Atividade: 'Criar atividade',
+  Ligar_SDR_Voz: 'Ligar via SDR de Voz',
+};
+
+export function toPrismaLeadStatus(value: string): string {
+  return LEAD_STATUS_TO_PRISMA[value] ?? value;
 }
 
-const LEAD_STATUS_FROM_PRISMA = invert(LEAD_STATUS_TO_PRISMA);
-const COMPANY_STATUS_FROM_PRISMA = invert(COMPANY_STATUS_TO_PRISMA);
-const ACTIVITY_TYPE_FROM_PRISMA = invert(ACTIVITY_TYPE_TO_PRISMA);
-const ACTIVITY_STATUS_FROM_PRISMA = invert(ACTIVITY_STATUS_TO_PRISMA);
-const AUTOMATION_TRIGGER_FROM_PRISMA = invert(AUTOMATION_TRIGGER_TO_PRISMA);
-const AUTOMATION_ACTION_FROM_PRISMA = invert(AUTOMATION_ACTION_TO_PRISMA);
+export function fromPrismaLeadStatus(value: string): string {
+  return LEAD_STATUS_FROM_PRISMA[value] ?? value;
+}
 
-export const toPrismaLeadStatus = (v: LeadStatus): string => LEAD_STATUS_TO_PRISMA[v] ?? v;
-export const fromPrismaLeadStatus = (v: string): LeadStatus => (LEAD_STATUS_FROM_PRISMA[v] ?? v) as LeadStatus;
+export function toPrismaCompanyStatus(value: string): string {
+  return COMPANY_STATUS_TO_PRISMA[value] ?? value;
+}
 
-export const toPrismaCompanyStatus = (v: CompanyStatus): string => COMPANY_STATUS_TO_PRISMA[v] ?? v;
-export const fromPrismaCompanyStatus = (v: string): CompanyStatus => (COMPANY_STATUS_FROM_PRISMA[v] ?? v) as CompanyStatus;
+export function fromPrismaCompanyStatus(value: string): string {
+  return COMPANY_STATUS_FROM_PRISMA[value] ?? value;
+}
 
-export const toPrismaActivityType = (v: ActivityType): string => ACTIVITY_TYPE_TO_PRISMA[v];
-export const fromPrismaActivityType = (v: string): ActivityType => (ACTIVITY_TYPE_FROM_PRISMA[v] ?? v) as ActivityType;
+export function toPrismaActivityType(value: string): string {
+  return ACTIVITY_TYPE_TO_PRISMA[value] ?? value;
+}
 
-export const toPrismaActivityStatus = (v: ActivityStatus): string => ACTIVITY_STATUS_TO_PRISMA[v];
-export const fromPrismaActivityStatus = (v: string): ActivityStatus => (ACTIVITY_STATUS_FROM_PRISMA[v] ?? v) as ActivityStatus;
+export function fromPrismaActivityType(value: string): string {
+  return ACTIVITY_TYPE_FROM_PRISMA[value] ?? value;
+}
 
-export const toPrismaAutomationTrigger = (v: AutomationTriggerLabel): string => AUTOMATION_TRIGGER_TO_PRISMA[v] ?? v;
-export const fromPrismaAutomationTrigger = (v: string): AutomationTriggerLabel => (AUTOMATION_TRIGGER_FROM_PRISMA[v] ?? v) as AutomationTriggerLabel;
+export function toPrismaActivityStatus(value: string): string {
+  return ACTIVITY_STATUS_TO_PRISMA[value] ?? value;
+}
 
-export const toPrismaAutomationAction = (v: AutomationActionLabel): string => AUTOMATION_ACTION_TO_PRISMA[v] ?? v;
-export const fromPrismaAutomationAction = (v: string): AutomationActionLabel => (AUTOMATION_ACTION_FROM_PRISMA[v] ?? v) as AutomationActionLabel;
+export function fromPrismaActivityStatus(value: string): string {
+  return ACTIVITY_STATUS_FROM_PRISMA[value] ?? value;
+}
+
+export function toPrismaAutomationTrigger(value: string): string {
+  return AUTOMATION_TRIGGER_TO_PRISMA[value] ?? value;
+}
+
+export function fromPrismaAutomationTrigger(value: string): AutomationTriggerLabel {
+  return AUTOMATION_TRIGGER_FROM_PRISMA[value] ?? (value as AutomationTriggerLabel);
+}
+
+export function toPrismaAutomationAction(value: string): string {
+  return AUTOMATION_ACTION_TO_PRISMA[value] ?? value;
+}
+
+export function fromPrismaAutomationAction(value: string): AutomationActionLabel {
+  return AUTOMATION_ACTION_FROM_PRISMA[value] ?? (value as AutomationActionLabel);
+}

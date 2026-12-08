@@ -1,96 +1,76 @@
 import { container } from './container.js';
-import { InMemoryEventBus } from '../infra/events/InMemoryEventBus.js';
+import { PrismaActivityRepository } from '../../features/activities/infra/PrismaActivityRepository.js';
+import { ActivityUseCases } from '../../features/activities/application/ActivityUseCases.js';
+import { ActivityController } from '../../features/activities/presentation/ActivityController.js';
 
-// Repositories
-import { PrismaNoteRepository } from '../../features/notes/infra/PrismaNoteRepository';
-import { PrismaActivityRepository } from '../../features/activities/infra/PrismaActivityRepository';
-import { PrismaContactRepository } from '../../features/contacts/infra/PrismaContactRepository';
-import { PrismaCompanyRepository } from '../../features/companies/infra/PrismaCompanyRepository';
-import { PrismaLeadRepository } from '../../features/crm/infra/PrismaLeadRepository';
-import { PrismaAutomationRepository } from '../../features/automations/infra/PrismaAutomationRepository';
-import { PrismaAnalyticsRepository } from '../../features/analytics/infra/PrismaAnalyticsRepository';
-import { PrismaCommercialIntelligenceRepository } from '../../features/commercial-intelligence/infra/PrismaCommercialIntelligenceRepository';
-import { CommercialIntelligenceAiService } from '../../features/commercial-intelligence/infra/CommercialIntelligenceAiService';
-import { PrismaCrm360Repository } from '../../features/crm360/infra/PrismaCrm360Repository';
+import { PrismaAnalyticsRepository } from '../../features/analytics/infra/PrismaAnalyticsRepository.js';
+import { AnalyticsUseCases } from '../../features/analytics/application/AnalyticsUseCases.js';
+import { AnalyticsController } from '../../features/analytics/presentation/AnalyticsController.js';
 
-// Use Cases
-import { NoteUseCases } from '../../features/notes/application/NoteUseCases';
-import { ActivityUseCases } from '../../features/activities/application/ActivityUseCases';
-import { ContactUseCases } from '../../features/contacts/application/ContactUseCases';
-import { CompanyUseCases } from '../../features/companies/application/CompanyUseCases';
-import { LeadUseCases } from '../../features/crm/application/LeadUseCases';
-import { AutomationUseCases } from '../../features/automations/application/AutomationUseCases';
-import { AnalyticsUseCases } from '../../features/analytics/application/AnalyticsUseCases';
-import { CommercialIntelligenceUseCases } from '../../features/commercial-intelligence/application/CommercialIntelligenceUseCases';
-import { Crm360UseCases } from '../../features/crm360/application/Crm360UseCases';
+import { PrismaAutomationRepository } from '../../features/automations/infra/PrismaAutomationRepository.js';
+import { AutomationUseCases } from '../../features/automations/application/AutomationUseCases.js';
+import { AutomationController } from '../../features/automations/presentation/AutomationController.js';
 
-// Controllers
-import { NoteController } from '../../features/notes/presentation/NoteController';
-import { ActivityController } from '../../features/activities/presentation/ActivityController';
-import { ContactController } from '../../features/contacts/presentation/ContactController';
-import { CompanyController } from '../../features/companies/presentation/CompanyController';
-import { LeadController } from '../../features/crm/presentation/LeadController';
-import { AutomationController } from '../../features/automations/presentation/AutomationController';
-import { AnalyticsController } from '../../features/analytics/presentation/AnalyticsController';
-import { CommercialIntelligenceController } from '../../features/commercial-intelligence/presentation/CommercialIntelligenceController';
-import { Crm360Controller } from '../../features/crm360/presentation/Crm360Controller';
+import { PrismaCommercialIntelligenceRepository } from '../../features/commercial-intelligence/infra/PrismaCommercialIntelligenceRepository.js';
+import { CommercialIntelligenceUseCases } from '../../features/commercial-intelligence/application/CommercialIntelligenceUseCases.js';
+import { CommercialIntelligenceAiService } from '../../features/commercial-intelligence/infra/CommercialIntelligenceAiService.js';
+import { CommercialIntelligenceController } from '../../features/commercial-intelligence/presentation/CommercialIntelligenceController.js';
 
-export function setupDI() {
-    // 1. Shared
-    const eventBus = new InMemoryEventBus();
-    container.register('EventBus', eventBus);
+import { PrismaCompanyRepository } from '../../features/companies/infra/PrismaCompanyRepository.js';
+import { CompanyUseCases } from '../../features/companies/application/CompanyUseCases.js';
+import { CompanyController } from '../../features/companies/presentation/CompanyController.js';
 
-    // 2. Repositories
-    const noteRepository = new PrismaNoteRepository();
-    const activityRepository = new PrismaActivityRepository();
-    const contactRepository = new PrismaContactRepository();
-    const companyRepository = new PrismaCompanyRepository();
-    const leadRepository = new PrismaLeadRepository();
-    const automationRepository = new PrismaAutomationRepository();
-    const analyticsRepository = new PrismaAnalyticsRepository();
-    const commercialIntelligenceRepository = new PrismaCommercialIntelligenceRepository();
-    const crm360Repository = new PrismaCrm360Repository();
+import { PrismaContactRepository } from '../../features/contacts/infra/PrismaContactRepository.js';
+import { ContactUseCases } from '../../features/contacts/application/ContactUseCases.js';
+import { ContactController } from '../../features/contacts/presentation/ContactController.js';
 
-    container.register('NoteRepository', noteRepository);
-    container.register('ActivityRepository', activityRepository);
-    container.register('ContactRepository', contactRepository);
-    container.register('CompanyRepository', companyRepository);
-    container.register('LeadRepository', leadRepository);
-    container.register('AutomationRepository', automationRepository);
-    container.register('AnalyticsRepository', analyticsRepository);
-    container.register('CommercialIntelligenceRepository', commercialIntelligenceRepository);
-    container.register('Crm360Repository', crm360Repository);
+import { PrismaLeadRepository } from '../../features/crm/infra/PrismaLeadRepository.js';
+import { LeadUseCases } from '../../features/crm/application/LeadUseCases.js';
+import { LeadController } from '../../features/crm/presentation/LeadController.js';
 
-    // 3. Use Cases
-    const noteUseCases = new NoteUseCases(noteRepository);
-    const activityUseCases = new ActivityUseCases(activityRepository);
-    const contactUseCases = new ContactUseCases(contactRepository);
-    const companyUseCases = new CompanyUseCases(companyRepository);
-    const leadUseCases = new LeadUseCases(leadRepository);
-    const automationUseCases = new AutomationUseCases(automationRepository);
-    const analyticsUseCases = new AnalyticsUseCases(analyticsRepository);
-    const commercialIntelligenceUseCases = new CommercialIntelligenceUseCases(commercialIntelligenceRepository);
-    const commercialIntelligenceAiService = new CommercialIntelligenceAiService(commercialIntelligenceUseCases);
-    const crm360UseCases = new Crm360UseCases(crm360Repository);
+import { PrismaCrm360Repository } from '../../features/crm360/infra/PrismaCrm360Repository.js';
+import { Crm360UseCases } from '../../features/crm360/application/Crm360UseCases.js';
+import { Crm360Controller } from '../../features/crm360/presentation/Crm360Controller.js';
 
-    container.register('NoteUseCases', noteUseCases);
-    container.register('ActivityUseCases', activityUseCases);
-    container.register('ContactUseCases', contactUseCases);
-    container.register('CompanyUseCases', companyUseCases);
-    container.register('LeadUseCases', leadUseCases);
-    container.register('AutomationUseCases', automationUseCases);
-    container.register('AnalyticsUseCases', analyticsUseCases);
-    container.register('CommercialIntelligenceUseCases', commercialIntelligenceUseCases);
-    container.register('Crm360UseCases', crm360UseCases);
+import { PrismaNoteRepository } from '../../features/notes/infra/PrismaNoteRepository.js';
+import { NoteUseCases } from '../../features/notes/application/NoteUseCases.js';
+import { NoteController } from '../../features/notes/presentation/NoteController.js';
 
-    // 4. Controllers
-    container.register('NoteController', new NoteController(noteUseCases));
-    container.register('ActivityController', new ActivityController(activityUseCases));
-    container.register('ContactController', new ContactController(contactUseCases));
-    container.register('CompanyController', new CompanyController(companyUseCases));
-    container.register('LeadController', new LeadController(leadUseCases));
-    container.register('AutomationController', new AutomationController(automationUseCases));
-    container.register('AnalyticsController', new AnalyticsController(analyticsUseCases));
-    container.register('CommercialIntelligenceController', new CommercialIntelligenceController(commercialIntelligenceUseCases, commercialIntelligenceAiService));
-    container.register('Crm360Controller', new Crm360Controller(crm360UseCases));
+export function setupDI(): void {
+  const activityRepo = new PrismaActivityRepository();
+  const activityUseCases = new ActivityUseCases(activityRepo);
+  container.register('ActivityController', new ActivityController(activityUseCases));
+
+  const analyticsRepo = new PrismaAnalyticsRepository();
+  const analyticsUseCases = new AnalyticsUseCases(analyticsRepo);
+  container.register('AnalyticsController', new AnalyticsController(analyticsUseCases));
+
+  const automationRepo = new PrismaAutomationRepository();
+  const automationUseCases = new AutomationUseCases(automationRepo);
+  container.register('AutomationController', new AutomationController(automationUseCases));
+
+  const ciRepo = new PrismaCommercialIntelligenceRepository();
+  const ciUseCases = new CommercialIntelligenceUseCases(ciRepo);
+  const ciAiService = new CommercialIntelligenceAiService();
+  container.register('CommercialIntelligenceController', new CommercialIntelligenceController(ciUseCases, ciAiService));
+
+  const companyRepo = new PrismaCompanyRepository();
+  const companyUseCases = new CompanyUseCases(companyRepo);
+  container.register('CompanyController', new CompanyController(companyUseCases));
+
+  const contactRepo = new PrismaContactRepository();
+  const contactUseCases = new ContactUseCases(contactRepo);
+  container.register('ContactController', new ContactController(contactUseCases));
+
+  const leadRepo = new PrismaLeadRepository();
+  const leadUseCases = new LeadUseCases(leadRepo);
+  container.register('LeadController', new LeadController(leadUseCases));
+
+  const crm360Repo = new PrismaCrm360Repository();
+  const crm360UseCases = new Crm360UseCases(crm360Repo);
+  container.register('Crm360Controller', new Crm360Controller(crm360UseCases));
+
+  const noteRepo = new PrismaNoteRepository();
+  const noteUseCases = new NoteUseCases(noteRepo);
+  container.register('NoteController', new NoteController(noteUseCases));
 }

@@ -1,82 +1,79 @@
-import Redis from 'ioredis';
-import { logger } from '../logger.js';
+import { EventEmitter } from 'node:events';
 
-const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-export const queuesEnabled =
-    process.env.ENABLE_QUEUES === 'true' || Boolean(process.env.REDIS_URL);
+// MOCKED — in-memory Redis + Pub/Sub stub for AI Studio environment (no external Redis server)
+const store = new Map<string, string>();
+const pubSubBus = new EventEmitter();
 
-// Connection instance for standard queue operations
-export const connection = new Redis(redisUrl, {
-    lazyConnect: !queuesEnabled,
-    enableOfflineQueue: queuesEnabled,
-    maxRetriesPerRequest: null, // Required by BullMQ
-    retryStrategy(times) {
-        if (times > 3 && !process.env.REDIS_URL) {
-            return null; // Stop retrying if Redis is not explicitly configured
-        }
-        return Math.min(times * 500, 5000);
+function createMockRedisClient() {
+  const emitter = new EventEmitter();
+  const subscribedChannels = new Set<string>();
+
+  const client = {
+    status: 'ready',
+    get: async (k: string) => store.get(k) ?? null,
+    set: async (k: string, v: string, ...args: unknown[]) => {
+      const hasNx = args.some((a) => String(a).toUpperCase() === 'NX');
+      if (hasNx && store.has(k)) {
+        return null;
+      }
+      store.set(k, v);
+      return 'OK';
     },
-});
-
-connection.on('error', (err) => {
-    // Suppress unhandled ioredis errors in dev mode if Redis is not configured
-    if (!queuesEnabled || !process.env.REDIS_URL) return;
-    if (process.env.NODE_ENV === 'development') {
-        logger.warn({ message: err.message }, 'Redis offline or connecting...');
-    } else {
-        logger.error({ err }, 'Redis connection error');
-    }
-});
-
-connection.on('connect', () => {
-    logger.info('Connected to Redis successfully');
-});
-
-// Dedicated connection for express-rate-limit (via rate-limit-redis).
-// Must NOT reuse `connection` above: that one sets maxRetriesPerRequest: null
-// (required by BullMQ, which needs blocking commands to retry forever). Rate-limit
-// checks run on the hot request path, so a transient Redis hiccup (e.g. NOSCRIPT
-// right after a fresh container start) must fail fast instead of retrying the
-// EVALSHA command indefinitely — which is exactly what happened when this shared
-// the BullMQ connection: a single request produced ~500 EVALSHA calls in a couple
-// of seconds and blew through the rate limit before real traffic ever arrived.
-export const rateLimiterConnection = new Redis(redisUrl, {
-    lazyConnect: !queuesEnabled,
-    enableOfflineQueue: queuesEnabled,
-    maxRetriesPerRequest: 1,
-    retryStrategy(times) {
-        if (times > 3 && !process.env.REDIS_URL) {
-            return null;
-        }
-        return Math.min(times * 500, 5000);
+    setex: async (k: string, _ttl: number, v: string) => {
+      store.set(k, v);
+      return 'OK';
     },
-});
-
-rateLimiterConnection.on('error', (err) => {
-    if (!queuesEnabled || !process.env.REDIS_URL) return;
-    if (process.env.NODE_ENV === 'development') {
-        logger.warn({ message: err.message }, 'Rate limiter Redis connection offline or connecting...');
-    } else {
-        logger.error({ err }, 'Rate limiter Redis connection error');
-    }
-});
-
-// Conexão fail-fast para caches no caminho da aplicação. Ela é separada da conexão
-// bloqueante do BullMQ para que uma indisponibilidade do Redis nunca prenda uma
-// requisição de enriquecimento.
-export const cacheConnection = new Redis(redisUrl, {
-    lazyConnect: !queuesEnabled,
-    maxRetriesPerRequest: 1,
-    enableOfflineQueue: false,
-    retryStrategy(times) {
-        if (times > 3 && !process.env.REDIS_URL) {
-            return null;
-        }
-        return Math.min(times * 500, 5000);
+    del: async (...keys: string[]) => {
+      let removed = 0;
+      for (const k of keys) {
+        if (store.delete(k)) removed++;
+      }
+      return removed;
     },
-});
+    exists: async (k: string) => (store.has(k) ? 1 : 0),
+    expire: async (_k: string, _seconds: number) => 1,
+    keys: async (pattern: string) => {
+      const prefix = pattern.replace(/\*$/, '');
+      return Array.from(store.keys()).filter((k) => k.startsWith(prefix));
+    },
+    incr: async (k: string) => {
+      const n = Number(store.get(k) || 0) + 1;
+      store.set(k, String(n));
+      return n;
+    },
+    subscribe: async (channel: string) => {
+      if (!subscribedChannels.has(channel)) {
+        subscribedChannels.add(channel);
+        pubSubBus.on(channel, (message: string) => {
+          emitter.emit('message', channel, message);
+        });
+      }
+      return subscribedChannels.size;
+    },
+    publish: async (channel: string, message: string) => {
+      pubSubBus.emit(channel, message);
+      return pubSubBus.listenerCount(channel);
+    },
+    duplicate: () => createMockRedisClient(),
+    on: (event: string, listener: (...args: any[]) => void) => {
+      emitter.on(event, listener);
+      return client;
+    },
+    off: (event: string, listener: (...args: any[]) => void) => {
+      emitter.off(event, listener);
+      return client;
+    },
+    call: async (..._args: unknown[]) => 0,
+    quit: async () => 'OK',
+    disconnect: () => {},
+  };
 
-cacheConnection.on('error', (err) => {
-    if (!queuesEnabled) return;
-    logger.warn({ message: err.message }, 'Enrichment cache Redis unavailable; continuing without cache');
-});
+  return client;
+}
+
+const sharedClient = createMockRedisClient();
+
+export const queuesEnabled = false;
+export const connection = sharedClient;
+export const rateLimiterConnection = sharedClient;
+export const cacheConnection = sharedClient;

@@ -97,21 +97,20 @@ export const KanbanCard = React.memo(function KanbanCard({ lead, onClick, onEnri
         <div
             ref={setNodeRef}
             style={style}
-            // border-brand/ring-brand sozinhos falham o mínimo de contraste não-textual (3:1) da
-            // Total Trac em dark mode: --brand da Total Trac é #374898 (navy), só 2.25:1 contra a
-            // superfície escura — confirmado por cálculo real (getComputedStyle + fórmula WCAG),
-            // não "parece diferente". dark:hover:border-brand-2 / dark:ring-brand-2 trocam pro azul
-            // de acento mais claro (#008FCE) só no tema escuro, que dá 5.15:1; a AtlasGR passa nos
-            // dois casos com qualquer um dos dois tokens.
-            className={`bg-surface rounded-2xl border border-line shadow-md hover:border-brand/50 dark:hover:border-brand-2/50 hover:shadow-xl transition-all group ${isDragging ? 'shadow-2xl ring-2 ring-brand dark:ring-brand-2 z-50 bg-surface-2' : ''}`}
+            data-window-card="true"
+            className={`relative bg-surface rounded-[8px] border border-line shadow-card hover:border-brand/60 hover:shadow-xl transition-all group ${isDragging ? 'shadow-2xl ring-2 ring-brand z-50 bg-surface-2' : ''}`}
         >
-            {/* Região arrastável/clicável — role="button" e o keydown do dnd-kit vêm de
-                attributes/listeners. Os botões de ação (abaixo) ficam FORA desta div de propósito:
-                um controle interativo real dentro de um elemento role="button" é nested-interactive
-                (violação confirmada pelo axe-core), e o dnd-kit precisa que pointer+teclado do drag
-                fiquem no mesmo nó pra preservar "arrastar segurando em qualquer parte do card" — não
-                dá pra isolar um drag handle sem mudar esse comportamento de mouse. Ver relato da
-                Rodada A pra essa limitação estrutural do dnd-kit. */}
+            <div className="flex items-center p-[9px] pb-0" aria-hidden="true">
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ff605c]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ffbd44]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#00ca4e]" />
+                </div>
+            </div>
             <div
                 {...attributes}
                 {...listeners}
@@ -119,20 +118,15 @@ export const KanbanCard = React.memo(function KanbanCard({ lead, onClick, onEnri
                 tabIndex={0}
                 onClick={() => onClick(lead)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick(lead); }}
-                className="p-4 pb-0 cursor-grab active:cursor-grabbing"
+                className="px-4 pt-2 pb-0 cursor-grab active:cursor-grabbing"
             >
                 <div className="flex justify-between items-start gap-2 mb-2">
-                    {/* line-clamp-2 (em vez de 1 linha truncada ou altura livre) evita que um nome
-                        muito longo estoure o card sem esconder o nome inteiro; title nativo dá
-                        acesso ao nome completo sem popover novo. Sem empresa vinculada é tratado
-                        como dado incompleto — itálico/tom secundário em vez do mesmo peso de um
-                        nome real, sem novo componente/alerta. */}
                     {hasCompanyName ? (
-                        <h4 title={companyName} className="font-bold text-ink group-hover:text-brand-active dark:group-hover:text-brand-2 transition-colors text-sm line-clamp-2 leading-snug">
+                        <h4 title={companyName} className="font-bold text-[var(--color-title)] group-hover:text-[var(--color-subtitle)] transition-colors text-sm line-clamp-2 leading-snug">
                             {companyName}
                         </h4>
                     ) : (
-                        <h4 className="font-medium italic text-ink-2 text-sm">
+                        <h4 className="font-medium italic text-[var(--color-subtitle)] text-sm">
                             Sem empresa <span className="not-italic">· dados incompletos</span>
                         </h4>
                     )}

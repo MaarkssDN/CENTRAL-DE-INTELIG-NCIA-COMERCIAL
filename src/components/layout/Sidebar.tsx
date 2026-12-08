@@ -98,7 +98,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 w-64 h-full flex flex-col transition-transform duration-300 bg-surface border-r border-line lg:static lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 w-64 h-full flex flex-col transition-all duration-300 bg-surface border-r border-line lg:static lg:translate-x-0 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
@@ -109,14 +109,14 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
         </div>
 
         {/* Active Pillar Agent Badge */}
-        <div className="flex items-center justify-between p-2.5 rounded-xl border border-line bg-surface-2">
+        <div className="flex items-center justify-between p-2.5 rounded-[8px] border border-line bg-surface-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <CharacterAvatar character={activeCharacter.id} state="idle" size="sm" showStatusDot />
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand truncate">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-subtitle)] truncate">
                 {activeCharacter.name} · {activeCharacter.role}
               </span>
-              <span className="text-xs font-display font-bold text-ink truncate">
+              <span className="text-xs font-display font-bold text-[var(--color-title)] truncate">
                 Birth Hub 360°
               </span>
             </div>
@@ -127,7 +127,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6 custom-scrollbar">
         {/* Core Navigation */}
         <div className="space-y-1">
-          <p className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-ink-2">
+          <p data-subtitle="true" className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-[var(--color-subtitle)]">
             Core Modules
           </p>
           {coreTools.map((tool) => {
@@ -138,11 +138,11 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
                 onClick={() => selectTab(tool.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-brand-active text-white shadow-md'
-                    : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    ? 'bg-[#2A9D8F] text-[#FEF8E8] shadow-md'
+                    : 'text-ink hover:bg-surface-2 hover:text-[var(--color-title)]'
                 }`}
               >
-                <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-70'}`}>{tool.icon}</span>
+                <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-80 text-brand'}`}>{tool.icon}</span>
                 <span>{tool.label}</span>
               </button>
             );
@@ -152,7 +152,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
         {/* Comercial Inteligente — Gestor/Admin */}
         {canAccessCommercialIntelligence && (
           <div className="space-y-1">
-            <p className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-ink-2">
+            <p data-subtitle="true" className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-[var(--color-subtitle)]">
               Executivo
             </p>
             {executiveTools.map((tool) => {
@@ -163,11 +163,11 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
                   onClick={() => selectTab(tool.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-brand-active text-white shadow-md'
-                      : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                      ? 'bg-[#2A9D8F] text-[#FEF8E8] shadow-md'
+                      : 'text-ink hover:bg-surface-2 hover:text-[var(--color-title)]'
                   }`}
                 >
-                  <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-70'}`}>{tool.icon}</span>
+                  <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-80 text-brand'}`}>{tool.icon}</span>
                   <span>{tool.label}</span>
                 </button>
               );
@@ -177,7 +177,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
 
         {/* AI Tools */}
         <div className="space-y-1">
-          <p className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-ink-2">
+          <p data-subtitle="true" className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-[var(--color-subtitle)]">
             Inteligência
           </p>
           {aiTools.map((tool) => {
@@ -188,11 +188,11 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
                 onClick={() => selectTab(tool.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-brand-active text-white shadow-md'
-                    : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    ? 'bg-[#2A9D8F] text-[#FEF8E8] shadow-md'
+                    : 'text-ink hover:bg-surface-2 hover:text-[var(--color-title)]'
                 }`}
               >
-                <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-70'}`}>{tool.icon}</span>
+                <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-80 text-brand'}`}>{tool.icon}</span>
                 <span>{tool.label}</span>
               </button>
             );
@@ -201,7 +201,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
 
         {/* Ferramentas externas */}
         <div className="space-y-1">
-          <p className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-ink-2">
+          <p data-subtitle="true" className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-[var(--color-subtitle)]">
             Ferramentas
           </p>
           {externalTools.map((tool) => (
@@ -210,9 +210,9 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
               href={tool.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all text-ink-2 hover:bg-surface-2 hover:text-ink"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all text-ink hover:bg-surface-2 hover:text-[var(--color-title)]"
             >
-              <span className="shrink-0 opacity-70">{tool.icon}</span>
+              <span className="shrink-0 opacity-80 text-brand">{tool.icon}</span>
               <span>{tool.label}</span>
             </a>
           ))}
@@ -221,7 +221,7 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
         {/* Admin Tools */}
         {isAdmin && (
           <div className="space-y-1">
-            <p className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-ink-2">
+            <p data-subtitle="true" className="px-3 mb-2 text-[10px] font-mono font-black uppercase tracking-widest text-[var(--color-subtitle)]">
               Administração
             </p>
             {adminTools.map((tool) => {
@@ -232,11 +232,11 @@ export function Sidebar({ activeTab, mobileOpen = false, onCloseMobile }: Sideba
                   onClick={() => selectTab(tool.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-brand-active text-white shadow-md'
-                      : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                      ? 'bg-[#2A9D8F] text-[#FEF8E8] shadow-md'
+                      : 'text-ink hover:bg-surface-2 hover:text-[var(--color-title)]'
                   }`}
                 >
-                  <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-70'}`}>{tool.icon}</span>
+                  <span className={`shrink-0 ${isActive ? 'opacity-100' : 'opacity-80 text-brand'}`}>{tool.icon}</span>
                   <span>{tool.label}</span>
                 </button>
               );

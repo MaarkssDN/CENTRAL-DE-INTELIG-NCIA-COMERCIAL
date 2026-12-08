@@ -1,18 +1,20 @@
-export class Container {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private dependencies = new Map<string, any>();
+class DIContainer {
+  private readonly instances = new Map<string, unknown>();
 
-    register<T>(name: string, dependency: T): void {
-        this.dependencies.set(name, dependency);
-    }
+  register<T>(token: string, instance: T): void {
+    this.instances.set(token, instance);
+  }
 
-    resolve<T>(name: string): T {
-        const dependency = this.dependencies.get(name);
-        if (!dependency) {
-            throw new Error(`Dependency ${name} not found in container`);
-        }
-        return dependency as T;
+  resolve<T>(token: string): T {
+    if (!this.instances.has(token)) {
+      throw new Error(`DI token not registered: ${token}`);
     }
+    return this.instances.get(token) as T;
+  }
+
+  has(token: string): boolean {
+    return this.instances.has(token);
+  }
 }
 
-export const container = new Container();
+export const container = new DIContainer();

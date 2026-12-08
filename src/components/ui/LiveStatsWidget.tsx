@@ -8,8 +8,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Building2, Users, TrendingUp, Activity, Wifi, WifiOff, Loader2, RotateCw } from 'lucide-react';
 import { analyticsDB } from '../../lib/db';
-
 import { Badge } from './Badge';
+import { WindowCard } from './WindowCard';
 
 interface Stats {
   totalCompanies: number;
@@ -20,7 +20,6 @@ interface Stats {
   overdueActivities: number;
   closedThisMonth: number;
   lostThisMonth: number;
-  /** `null` porque o modelo Lead não tem campo de valor monetário — a UI exibe "—". */
   pipelineValue: number | null;
   conversionRate: number;
   averageScore: number | null;
@@ -38,7 +37,6 @@ export function LiveStatsWidget() {
       setStats(data);
       setConnected(true);
     } catch {
-      // Fallback offline mode with placeholder data
       setStats({
         totalCompanies: 0,
         totalContacts: 0,
@@ -60,7 +58,7 @@ export function LiveStatsWidget() {
 
   useEffect(() => {
     load();
-    const interval = setInterval(load, 60_000); // refresh every 60s
+    const interval = setInterval(load, 60_000);
     return () => clearInterval(interval);
   }, [load]);
 
@@ -68,26 +66,26 @@ export function LiveStatsWidget() {
     {
       label: 'Empresas',
       value: stats?.totalCompanies ?? 0,
-      icon: <Building2 className="w-5 h-5 text-brand" />,
-      color: 'text-brand',
+      icon: <Building2 className="w-5 h-5 text-[#2A9D8F]" />,
+      color: 'text-[var(--color-title)]',
     },
     {
       label: 'Contatos',
       value: stats?.totalContacts ?? 0,
-      icon: <Users className="w-5 h-5 text-success" />,
-      color: 'text-success',
+      icon: <Users className="w-5 h-5 text-[var(--color-title)]" />,
+      color: 'text-[var(--color-title)]',
     },
     {
       label: 'Leads Ativos',
       value: stats?.totalLeads ?? 0,
-      icon: <TrendingUp className="w-5 h-5 text-info" />,
-      color: 'text-info',
+      icon: <TrendingUp className="w-5 h-5 text-[var(--color-subtitle)]" />,
+      color: 'text-[var(--color-title)]',
     },
     {
       label: 'Atividades',
       value: stats?.totalActivities ?? 0,
-      icon: <Activity className="w-5 h-5 text-danger" />,
-      color: 'text-danger',
+      icon: <Activity className="w-5 h-5 text-[#E76F51]" />,
+      color: 'text-[var(--color-title)]',
     },
   ];
 
@@ -98,19 +96,24 @@ export function LiveStatsWidget() {
       transition={{ delay: 0.2 }}
       className="w-full"
     >
-      <div className="p-6 rounded-card-lg border border-line bg-surface shadow-card relative overflow-hidden text-ink font-sans">
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand to-brand-2" />
-
+      <WindowCard fluid contentClassName="px-6 pb-6 pt-2 font-sans">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
           <div>
-            <h3 className="text-sm font-black text-ink">Visão Geral da Plataforma</h3>
-            <p className="text-[11px] text-ink-2 font-medium">Dados em tempo real do banco de dados PostgreSQL</p>
+            <h3 className="text-sm font-black font-display text-[var(--color-title)]">Visão Geral da Plataforma</h3>
+            <p data-subtitle="true" className="text-[11px] text-[var(--color-subtitle)] font-medium">Dados em tempo real do banco de dados PostgreSQL</p>
           </div>
 
           {/* Database Connection Badge */}
           <div className="flex items-center gap-2">
-            <Badge variant={connected ? 'success' : 'warning'} className="flex items-center gap-2 px-3.5 py-1.5 bg-green-50 text-green-700 border-green-200">
+            <Badge
+              variant={connected ? 'success' : 'warning'}
+              className={`flex items-center gap-2 px-3.5 py-1.5 ${
+                connected
+                  ? 'bg-[#2A9D8F]/15 text-[var(--color-title)] border-[#2A9D8F]/45'
+                  : 'bg-[#E76F51]/15 text-[var(--color-subtitle)] border-[#E76F51]/45'
+              }`}
+            >
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : connected ? (
@@ -126,7 +129,7 @@ export function LiveStatsWidget() {
                 onClick={load}
                 title="Tentar reconectar"
                 aria-label="Tentar reconectar ao banco de dados"
-                className="p-1.5 rounded-lg bg-slate-100 border border-slate-200 hover:border-brand text-slate-500 hover:text-brand transition-all cursor-pointer"
+                className="p-1.5 rounded-lg bg-surface-2 border border-line hover:border-brand text-[var(--color-subtitle)] hover:text-[var(--color-title)] transition-all cursor-pointer"
               >
                 <RotateCw className="w-3.5 h-3.5" />
               </button>
@@ -142,17 +145,18 @@ export function LiveStatsWidget() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1 * idx }}
-              className="p-4 rounded-card border border-line bg-surface-2 flex items-center gap-3"
             >
-              <div className="p-2 rounded-xl bg-surface border border-line shadow-sm shrink-0">
-                {s.icon}
-              </div>
-              <div>
-                <p className={`text-xl font-black ${s.color}`}>
-                  {loading ? '—' : s.value.toLocaleString('pt-BR')}
-                </p>
-                <p className="text-[11px] text-ink-2 font-semibold">{s.label}</p>
-              </div>
+              <WindowCard fluid className="!bg-surface-2" contentClassName="px-4 pb-4 pt-1 flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-surface border border-line shadow-sm shrink-0">
+                  {s.icon}
+                </div>
+                <div>
+                  <p className={`text-xl font-black font-mono tabular-nums ${s.color}`}>
+                    {loading ? '—' : s.value.toLocaleString('pt-BR')}
+                  </p>
+                  <p data-subtitle="true" className="text-[11px] text-[var(--color-subtitle)] font-semibold">{s.label}</p>
+                </div>
+              </WindowCard>
             </motion.div>
           ))}
         </div>
@@ -161,26 +165,26 @@ export function LiveStatsWidget() {
         {stats && !loading && (
           <div className="mt-4 pt-4 border-t border-line grid grid-cols-3 gap-4">
             <div className="text-center">
-              <p className="text-xs text-ink-2 font-medium">Fechados este Mês</p>
-              <p className="text-lg font-black text-ok">{stats.closedThisMonth}</p>
+              <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] font-medium">Fechados este Mês</p>
+              <p className="text-lg font-black font-mono tabular-nums text-brand">{stats.closedThisMonth}</p>
             </div>
             <div className="text-center">
-              <p className="text-xs text-ink-2 font-medium">Valor no Pipeline</p>
-              <p className="text-lg font-black text-brand">
+              <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] font-medium">Valor no Pipeline</p>
+              <p className="text-lg font-black font-mono tabular-nums text-[var(--color-title)]">
                 {stats.pipelineValue != null && stats.pipelineValue > 0
                   ? `R$ ${(stats.pipelineValue / 1000).toFixed(0)}k`
                   : 'R$ —'}
               </p>
             </div>
             <div className="text-center">
-              <p className="text-xs text-ink-2 font-medium">Taxa de Conversão</p>
-              <p className="text-lg font-black text-brand">
+              <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] font-medium">Taxa de Conversão</p>
+              <p className="text-lg font-black font-mono tabular-nums text-[#E76F51]">
                 {stats.conversionRate > 0 ? `${stats.conversionRate.toFixed(1)}%` : '—'}
               </p>
             </div>
           </div>
         )}
-      </div>
+      </WindowCard>
     </motion.div>
   );
 }

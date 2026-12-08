@@ -36,10 +36,10 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   return (
     <div className="h-screen w-full flex flex-col bg-bg text-ink font-sans overflow-hidden relative transition-colors duration-500">
-      {/* Ambient Background Glow — Birth Hub 360° Neon Cyan & Pink */}
+      {/* Ambient Background Glow */}
       <div className="absolute inset-0 flex z-0 overflow-hidden pointer-events-none bg-bg">
-        <div className="absolute -top-32 -right-32 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30 bg-[#00D4FF]/15" />
-        <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full blur-[110px] opacity-25 bg-[#FF2D9B]/10" />
+        <div className="absolute -top-32 -right-32 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30 bg-[#2A9D8F]/20" />
+        <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full blur-[110px] opacity-25 bg-[#E76F51]/15" />
       </div>
 
       <div className="relative z-10 flex h-full w-full">

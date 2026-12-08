@@ -21,12 +21,12 @@ import { toNodeHandler } from 'better-auth/node';
 import { auth } from './src/lib/auth.js';
 import { intelligenceRoutes } from './src/features/intelligence/routes/intelligence.routes.js';
 import { promptRoutes } from './src/features/intelligence/routes/prompt.routes.js';
-import { authenticateToken, type AuthRequest } from './src/shared/middlewares/authenticateToken.js';
+import { authenticateToken, DEMO_PREVIEW_USER, type AuthRequest } from './src/shared/middlewares/authenticateToken.js';
 import { requestContext } from './src/lib/async-context.js';
 import { requireTenant } from './src/shared/middlewares/authorization.js';
 import { requireRole } from './src/shared/middlewares/requireRole.js';
 import { COMMERCIAL_INTELLIGENCE_ROLES } from './src/lib/auth/authorization.js';
-import { prisma } from './src/lib/prisma.js';
+import { prisma, isDatabaseOffline, checkDatabaseConnectivity } from './src/lib/prisma.js';
 import { shutdownLangfuse } from './src/lib/langfuse.js';
 import { companyRoutes } from './src/features/companies/routes/company.routes.js';
 import { contactRoutes } from './src/features/contacts/routes/contact.routes.js';
@@ -103,6 +103,7 @@ const sendRateLimitCommand = (...args: string[]): Promise<RedisReply> =>
     rateLimiterConnection.call(args[0], ...args.slice(1)) as Promise<RedisReply>;
 
 async function startServer() {
+    await checkDatabaseConnectivity();
     const app = express();
     const PORT = parseInt(env.PORT, 10);
 
@@ -122,6 +123,7 @@ async function startServer() {
     // vetor que a CSP existe para mitigar; style-src mantém 'unsafe-inline' porque
     // React aplica estilos inline via atributo `style` de forma extensiva no app.
     app.use(helmet({
+        frameguard: env.NODE_ENV === 'production' ? { action: 'sameorigin' } : false,
         contentSecurityPolicy: env.NODE_ENV === 'production' ? {
             directives: {
                 defaultSrc: ["'self'"],
@@ -439,25 +441,72 @@ ${concatenated_transcript || 'Nenhuma transcrição gravada.'}`;
     // do Better Auth). O isolamento de dados de negócio (companies, leads, etc.) continua
     // real: essas rotas passam por authenticateToken, que só concede tenantId real da sessão.
     const authHandler = toNodeHandler(auth);
-    // CORREÇÃO: app.all captura todos os métodos HTTP, incluindo CONNECT e TRACE.
-    // app.use é mais correto aqui: deixa o Better Auth decidir quais métodos aceita.
+    let previewSessionUser: typeof DEMO_PREVIEW_USER | null = DEMO_PREVIEW_USER;
     app.use('/api/auth', (req, res) => {
+        if (isDatabaseOffline()) {
+            const subPath = req.path.replace(/^\/+/, '');
+            if (subPath === 'get-session' && req.method === 'GET') {
+                if (!previewSessionUser) {
+                    res.json(null);
+                    return;
+                }
+                res.json({
+                    session: {
+                        id: 'preview-session-1',
+                        userId: previewSessionUser.id,
+                        expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString(),
+                    },
+                    user: {
+                        ...previewSessionUser,
+                        mustChangePassword: false,
+                    },
+                });
+                return;
+            }
+            if (subPath === 'sign-out' && req.method === 'POST') {
+                previewSessionUser = null;
+                res.json({ success: true });
+                return;
+            }
+            if ((subPath === 'sign-in/email' || subPath === 'sign-up/email') && req.method === 'POST') {
+                const email = typeof req.body?.email === 'string' && req.body.email.trim()
+                    ? req.body.email.trim().toLowerCase()
+                    : DEMO_PREVIEW_USER.email;
+                const name = typeof req.body?.name === 'string' && req.body.name.trim()
+                    ? req.body.name.trim()
+                    : email.split('@')[0];
+                previewSessionUser = { ...DEMO_PREVIEW_USER, email, name };
+                res.json({
+                    user: { ...previewSessionUser, mustChangePassword: false },
+                    session: {
+                        id: 'preview-session-1',
+                        userId: previewSessionUser.id,
+                        expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString(),
+                    },
+                });
+                return;
+            }
+            res.json({ ok: true });
+            return;
+        }
         requestContext.run({ bypassRls: true }, () => authHandler(req, res));
     });
 
     // ── BullBoard (UI de Monitoramento de Filas) ──────────────────────────
-    const serverAdapter = new ExpressAdapter();
-    serverAdapter.setBasePath('/admin/queues');
-    createBullBoard({
-        queues: [
-            new BullMQAdapter(leadsQueue),
-            new BullMQAdapter(searchQueue),
-            new BullMQAdapter(agentQueue)
-        ],
-        serverAdapter: serverAdapter,
-    });
-    // Protegemos o painel de administração com autenticação
-    app.use('/admin/queues', authenticateToken, requireTenant, serverAdapter.getRouter());
+    if (queuesEnabled) {
+        const serverAdapter = new ExpressAdapter();
+        serverAdapter.setBasePath('/admin/queues');
+        createBullBoard({
+            queues: [
+                new BullMQAdapter(leadsQueue as any),
+                new BullMQAdapter(searchQueue as any),
+                new BullMQAdapter(agentQueue as any)
+            ],
+            serverAdapter: serverAdapter,
+        });
+        // Protegemos o painel de administração com autenticação
+        app.use('/admin/queues', authenticateToken, requireTenant, serverAdapter.getRouter());
+    }
 
     // ── Rotas protegidas ───────────────────────────────────────────────────
     app.use(observabilityMiddleware);
@@ -591,7 +640,9 @@ ${concatenated_transcript || 'Nenhuma transcrição gravada.'}`;
         }
     }).catch(() => null);
 
-    ColdLeadsScannerService.start();
+    if (!isDatabaseOffline()) {
+        ColdLeadsScannerService.start();
+    }
 
     // Graceful shutdown
     const shutdown = async (signal: string) => {

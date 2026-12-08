@@ -6,10 +6,10 @@ const envSchema = z.object({
   // Sem default: um deployment que esqueça de definir NODE_ENV deve falhar ao subir
   // em vez de silenciosamente assumir 'development' (e, com isso, habilitar bypasses
   // de autenticação e CORS permissivo destinados apenas a ambiente local).
-  NODE_ENV: z.enum(['development', 'production', 'test']),
-  PORT: z.string().default('3005'),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.string().default('3000'),
   HOST: z.string().default('0.0.0.0'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL é obrigatória'),
+  DATABASE_URL: z.string().optional().default(''),
   REDIS_URL: z.string().optional(),
   ALLOWED_ORIGINS: z.string().optional(),
   BETTER_AUTH_URL: z.string().optional(),

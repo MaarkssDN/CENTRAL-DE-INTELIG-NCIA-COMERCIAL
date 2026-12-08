@@ -7,6 +7,7 @@ import {
 import { ClockCalendarWidget } from '../../../components/ui/ClockCalendarWidget';
 import { LiveStatsWidget } from '../../../components/ui/LiveStatsWidget';
 import { CharacterAvatar } from '../../../components/ui/CharacterAvatar';
+import { WindowCard } from '../../../components/ui/WindowCard';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAnalytics, useActivities } from '../../../hooks/useDatabase';
 
@@ -72,21 +73,21 @@ export function SinglePageDashboard() {
                     <div className="flex items-center gap-4">
                         <CharacterAvatar character="vanguard" size="lg" state="idle" />
                         <div>
-                            <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-brand mb-1">{todayLabel}</p>
-                            <h1 className="text-2xl font-black font-display text-[var(--color-heading-cyan)]">{greeting()}, {currentUser?.name?.split(' ')[0] || 'Usuário'}</h1>
-                            <p className="text-sm text-ink-2 mt-1">Resumo da operação Birth Hub 360° • Revenue Intelligence de hoje.</p>
+                            <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#2A9D8F] mb-1">{todayLabel}</p>
+                            <h1 className="text-2xl font-black font-display text-[var(--color-title)]">{greeting()}, {currentUser?.name?.split(' ')[0] || 'Usuário'}</h1>
+                            <p data-subtitle="true" className="text-sm text-[var(--color-subtitle)] mt-1">Resumo da operação Birth Hub 360° • Revenue Intelligence de hoje.</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => navigate('/app/prospect')}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-brand-active text-white shadow-card hover:brightness-105 transition-all cursor-pointer"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#2A9D8F] text-[#FEF8E8] shadow-card hover:brightness-110 transition-all cursor-pointer"
                         >
                             <Radar className="w-4 h-4" /> Nova varredura
                         </button>
                         <button
                             onClick={() => navigate('/app/crm')}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-surface border border-line text-ink hover:bg-surface-2 transition-all cursor-pointer"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-surface border border-line text-[var(--color-title)] hover:bg-surface-2 transition-all cursor-pointer"
                         >
                             <KanbanSquare className="w-4 h-4" /> Abrir pipeline
                         </button>
@@ -95,18 +96,18 @@ export function SinglePageDashboard() {
 
                 {/* Tiras de KPIs */}
                 {statsError ? (
-                    <div className="p-4 rounded-card border border-red-500/30 bg-red-500/10 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 text-sm text-red-300">
-                            <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <WindowCard fluid className="border-[#E76F51]/50" contentClassName="px-4 pb-4 pt-1 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 text-sm text-[var(--color-subtitle)]">
+                            <AlertTriangle className="w-4 h-4 shrink-0 text-[#E76F51]" />
                             Não foi possível carregar as métricas agora.
                         </div>
                         <button
                             onClick={() => refetchStats()}
-                            className="text-xs font-bold text-red-300 hover:underline cursor-pointer shrink-0"
+                            className="text-xs font-bold text-[var(--color-title)] hover:underline cursor-pointer shrink-0"
                         >
                             Tentar novamente
                         </button>
-                    </div>
+                    </WindowCard>
                 ) : (
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {kpis.map((kpi) => (
@@ -114,66 +115,67 @@ export function SinglePageDashboard() {
                                 key={kpi.label}
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="p-5 rounded-card border border-line bg-surface shadow-card"
                             >
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="p-2 rounded-xl bg-soft text-brand">{kpi.icon}</div>
-                                </div>
-                                <p className="text-xl font-black font-mono text-ink tabular-nums">{statsLoading ? '—' : kpi.value}</p>
-                                <p className="text-[11px] font-semibold text-ink-2 mt-1 uppercase tracking-wide">{kpi.label}</p>
+                                <WindowCard fluid contentClassName="px-5 pb-5 pt-1">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="p-2 rounded-xl bg-surface-2 border border-line text-brand">{kpi.icon}</div>
+                                    </div>
+                                    <p className="text-xl font-black font-mono text-[var(--color-title)] tabular-nums">{statsLoading ? '—' : kpi.value}</p>
+                                    <p data-subtitle="true" className="text-[11px] font-semibold text-[var(--color-subtitle)] mt-1 uppercase tracking-wide">{kpi.label}</p>
+                                </WindowCard>
                             </motion.div>
                         ))}
                     </div>
                 )}
 
                 {/* Agenda de hoje */}
-                <div className="p-6 rounded-card-lg border border-line bg-surface shadow-card">
+                <WindowCard fluid contentClassName="px-6 pb-6 pt-1">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-black font-display text-[var(--color-heading-cyan)]">Agenda de hoje</h3>
+                        <h3 className="text-sm font-black font-display text-[var(--color-title)]">Agenda de hoje</h3>
                         <button
                             onClick={() => navigate('/app/activities')}
-                            className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                            className="text-xs font-bold text-brand hover:text-[var(--color-title)] hover:underline cursor-pointer transition-colors"
                         >
                             Ver agenda completa
                         </button>
                     </div>
 
                     {agendaLoading ? (
-                        <p className="text-sm text-ink-2">Carregando compromissos...</p>
+                        <p data-subtitle="true" className="text-sm text-[var(--color-subtitle)]">Carregando compromissos...</p>
                     ) : agendaError ? (
                         <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5 text-sm text-red-300">
-                                <AlertTriangle className="w-4 h-4 shrink-0" />
+                            <div className="flex items-center gap-2.5 text-sm text-[var(--color-subtitle)]">
+                                <AlertTriangle className="w-4 h-4 shrink-0 text-[#E76F51]" />
                                 Não foi possível carregar a agenda de hoje.
                             </div>
                             <button
                                 onClick={() => refetchAgenda()}
-                                className="text-xs font-bold text-red-300 hover:underline cursor-pointer shrink-0"
+                                className="text-xs font-bold text-[var(--color-title)] hover:underline cursor-pointer shrink-0"
                             >
                                 Tentar novamente
                             </button>
                         </div>
                     ) : sortedAgenda.length === 0 ? (
-                        <p className="text-sm text-ink-2">Nenhum compromisso agendado para hoje.</p>
+                        <p data-subtitle="true" className="text-sm text-[var(--color-subtitle)]">Nenhum compromisso agendado para hoje.</p>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             {sortedAgenda.map((a) => (
-                                <div key={a.id} className="flex items-start gap-3 p-3.5 rounded-card bg-surface-2 border border-line">
-                                    <div className="p-2 rounded-lg bg-surface border border-line text-brand shrink-0">
+                                <div key={a.id} className="flex items-start gap-3 p-3.5 rounded-[8px] bg-surface-2 border border-line">
+                                    <div className="p-2 rounded-lg bg-surface border border-line text-[var(--color-title)] shrink-0">
                                         {TYPE_ICONS[a.type?.toLowerCase()] ?? <ActivityIcon className="w-4 h-4" />}
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-xs font-mono font-bold text-ink-2">{a.time || '—'}</p>
-                                        <p className="text-sm font-bold text-ink truncate">{a.type}{a.owner ? ` · ${a.owner}` : ''}</p>
+                                        <p className="text-xs font-mono font-bold text-brand">{a.time || '—'}</p>
+                                        <p className="text-sm font-bold text-[var(--color-title)] truncate">{a.type}{a.owner ? ` · ${a.owner}` : ''}</p>
                                         {a.observations && (
-                                            <p className="text-xs text-ink-2 mt-0.5 line-clamp-2">{a.observations}</p>
+                                            <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] mt-0.5 line-clamp-2">{a.observations}</p>
                                         )}
                                     </div>
                                 </div>
                             ))}
                         </div>
                     )}
-                </div>
+                </WindowCard>
 
                 <ClockCalendarWidget />
 

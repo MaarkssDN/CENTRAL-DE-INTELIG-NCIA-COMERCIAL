@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Clock, Calendar as CalendarIcon, CheckCircle2, Sparkles, AlertTriangle } from 'lucide-react';
 import { useActivities } from '../../hooks/useDatabase';
+import { WindowCard } from './WindowCard';
 
 export function ClockCalendarWidget() {
   const [time, setTime] = useState<Date>(new Date());
@@ -20,11 +21,6 @@ export function ClockCalendarWidget() {
   const fullDate = time.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
   const currentMonthName = time.toLocaleDateString('pt-BR', { month: 'long' });
 
-  // Agenda real do mês corrente — antes disto era um array fixo de compromissos inventados
-  // ("Demo AtlasGR — Diretoria SaaS" etc.), mostrado a qualquer usuário em qualquer organização
-  // como se fosse a agenda comercial de verdade (verdade cenográfica, ver AGENTS.md). `to` é
-  // exclusivo em /api/activities (mesmo motivo documentado em SinglePageDashboard), por isso o
-  // primeiro dia do mês seguinte.
   const monthStart = useMemo(() => new Date(time.getFullYear(), time.getMonth(), 1).toISOString().split('T')[0], [time]);
   const monthEnd = useMemo(() => new Date(time.getFullYear(), time.getMonth() + 1, 1).toISOString().split('T')[0], [time]);
   const { activities, loading: eventsLoading, error: eventsError, refetch: refetchEvents } = useActivities({ from: monthStart, to: monthEnd, limit: 200 });
@@ -39,44 +35,40 @@ export function ClockCalendarWidget() {
     })), [activities]);
 
   return (
-    <div className="p-6 rounded-card-lg border border-line bg-surface shadow-card relative overflow-hidden text-ink font-sans">
-      <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand to-brand-2" />
-      <div className="absolute top-0 right-0 w-48 h-48 bg-brand-2/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand/5 rounded-full blur-3xl pointer-events-none" />
-
+    <WindowCard fluid contentClassName="px-6 pb-6 pt-2 font-sans relative">
       {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-line mb-4">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand to-brand-2 flex items-center justify-center text-white shadow-card">
-          <Clock className="w-5 h-5 animate-pulse" />
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2A9D8F] to-[#E76F51] flex items-center justify-center text-[#FEF8E8] shadow-card">
+          <Clock className="w-5 h-5" />
         </div>
-        <p className="text-xs text-ink-2 capitalize font-semibold">{dayName}, {fullDate}</p>
+        <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] capitalize font-semibold">{dayName}, {fullDate}</p>
       </div>
 
       {/* Relógio Ao Vivo */}
-      <div className="p-6 rounded-card bg-surface-2 border border-line relative overflow-hidden text-center sm:text-left">
-        <span className="text-[10px] font-extrabold uppercase tracking-widest text-ink-2 block mb-1 flex items-center justify-center sm:justify-start gap-1">
-          <Sparkles className="w-3 h-3 text-brand animate-spin-slow" /> Fuso Horário Oficial (Horário de Brasília)
+      <div className="p-6 rounded-[8px] bg-surface-2 border border-line relative overflow-hidden text-center sm:text-left">
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--color-subtitle)] mb-1 flex items-center justify-center sm:justify-start gap-1">
+          <Sparkles className="w-3 h-3 text-[var(--color-title)]" /> Fuso Horário Oficial (Horário de Brasília)
         </span>
-        <div className="flex items-baseline justify-center sm:justify-start gap-1 font-mono">
-          <span className="text-5xl font-black text-ink tracking-tight">{hours}:{minutes}</span>
-          <span className="text-xl font-bold text-brand">:{seconds}</span>
+        <div className="flex items-baseline justify-center sm:justify-start gap-1 font-mono tabular-nums">
+          <span className="text-5xl font-black text-[var(--color-title)] tracking-tight">{hours}:{minutes}</span>
+          <span className="text-xl font-bold text-[#E76F51]">:{seconds}</span>
         </div>
       </div>
 
       {/* Calendário Mensal Compacto */}
       <div className="mt-6 space-y-3">
         <div className="flex items-center justify-between text-xs font-bold capitalize">
-          <span className="flex items-center gap-1.5 text-sm font-black text-ink">
+          <h4 className="flex items-center gap-1.5 text-sm font-black text-[var(--color-title)]">
             <CalendarIcon className="w-4 h-4 text-brand" /> {currentMonthName} {time.getFullYear()}
-          </span>
-          <span className="text-[10px] text-ink-2 bg-surface-2 px-2 py-0.5 rounded border border-line">
+          </h4>
+          <span className="text-[10px] text-[var(--color-subtitle)] bg-surface-2 px-2 py-0.5 rounded border border-line">
             Clique num dia para ver detalhes
           </span>
         </div>
 
         <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-bold">
           {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
-            <div key={d} className="py-1 text-ink-2 text-[10px] uppercase tracking-wider">{d}</div>
+            <div key={d} className="py-1 text-[var(--color-subtitle)] text-[10px] uppercase tracking-wider">{d}</div>
           ))}
 
           {Array.from({ length: new Date(time.getFullYear(), time.getMonth() + 1, 0).getDate() }, (_, i) => i + 1).map((day) => {
@@ -91,17 +83,17 @@ export function ClockCalendarWidget() {
                 onClick={() => setSelectedDate(day)}
                 aria-label={`Ver compromissos do dia ${day}`}
                 aria-pressed={isSelected}
-                className={`py-2 rounded-xl transition-all relative flex flex-col items-center justify-center cursor-pointer ${
+                className={`py-2 rounded-lg transition-all relative flex flex-col items-center justify-center cursor-pointer tabular-nums ${
                   isToday
-                    ? 'bg-gradient-to-br from-brand to-brand-2 text-white font-black shadow-lg'
+                    ? 'bg-gradient-to-br from-[#2A9D8F] to-[#E76F51] text-[#FEF8E8] font-black shadow-lg'
                     : isSelected
-                    ? 'bg-surface border-2 border-brand/40 text-ink font-bold'
-                    : 'bg-surface-2 hover:bg-line text-ink-2'
+                    ? 'bg-surface border-2 border-brand text-[var(--color-title)] font-bold'
+                    : 'bg-surface-2 hover:bg-brand/20 text-ink'
                 }`}
               >
                 <span>{day}</span>
                 {hasEvent && (
-                  <span className="w-1.5 h-1.5 rounded-full absolute bottom-1 animate-pulse bg-brand-2" />
+                  <span className="w-1.5 h-1.5 rounded-full absolute bottom-1 bg-[#E76F51]" />
                 )}
               </button>
             );
@@ -111,38 +103,38 @@ export function ClockCalendarWidget() {
 
       {/* Compromissos do Dia Selecionado */}
       <div className="mt-5 space-y-3">
-        <h4 className="font-bold text-ink text-xs uppercase tracking-wider flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-ok" /> Compromissos do Dia {selectedDate}
+        <h4 className="font-bold text-[var(--color-title)] text-xs uppercase tracking-wider flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-brand" /> Compromissos do Dia {selectedDate}
         </h4>
         {eventsError ? (
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-red-300">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Não foi possível carregar a agenda do mês.
+            <div className="flex items-center gap-2 text-xs text-[var(--color-subtitle)]">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#E76F51]" /> Não foi possível carregar a agenda do mês.
             </div>
-            <button onClick={() => refetchEvents()} className="text-[10px] font-bold text-red-300 hover:underline cursor-pointer shrink-0">
+            <button onClick={() => refetchEvents()} className="text-[10px] font-bold text-[var(--color-title)] hover:underline cursor-pointer shrink-0">
               Tentar novamente
             </button>
           </div>
         ) : eventsLoading ? (
-          <p className="text-xs text-ink-2">Carregando agenda...</p>
+          <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)]">Carregando agenda...</p>
         ) : scheduledEvents.filter((e) => e.day === selectedDate).length === 0 ? (
-          <p className="text-xs text-ink-2 italic">Nenhum evento registrado para este dia.</p>
+          <p data-subtitle="true" className="text-xs text-[var(--color-subtitle)] italic">Nenhum evento registrado para este dia.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             {scheduledEvents.filter((e) => e.day === selectedDate).map((evt, idx) => (
-              <div key={idx} className="p-3.5 rounded-card bg-surface-2 border border-line space-y-1.5">
+              <div key={idx} className="p-3.5 rounded-[8px] bg-surface-2 border border-line space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-ink-2">{evt.time}</span>
-                  <span className="text-[9px] px-2 py-0.5 rounded font-bold border bg-soft text-brand border-brand/20">
+                  <span className="font-extrabold text-brand">{evt.time}</span>
+                  <span className="text-[9px] px-2 py-0.5 rounded font-bold border bg-surface text-[var(--color-title)] border-line">
                     {evt.badge}
                   </span>
                 </div>
-                <p className="font-bold text-ink leading-tight">{evt.title}</p>
+                <p className="font-bold text-[var(--color-title)] leading-tight">{evt.title}</p>
               </div>
             ))}
           </div>
         )}
       </div>
-    </div>
+    </WindowCard>
   );
 }

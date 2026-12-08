@@ -1,38 +1,43 @@
-function phoneDigits(value?: string | null): string {
-    return value?.replace(/\D/g, '').replace(/^00/, '') || '';
+export function validContactEmails(emails?: Array<string | null | undefined> | null): string[] {
+  if (!emails) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of emails) {
+    const email = (raw || '').trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    if (seen.has(email)) continue;
+    seen.add(email);
+    result.push(email);
+  }
+  return result;
 }
 
-function internationalPhoneDigits(value?: string | null): string {
-    const digits = phoneDigits(value);
-    if (!digits) return '';
-
-    if (value?.trim().startsWith('+')) return digits;
-    if (digits.length === 10 || digits.length === 11) return `55${digits}`;
-    return digits;
+export function validContactPhones(phones?: Array<string | null | undefined> | null): string[] {
+  if (!phones) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of phones) {
+    const cleaned = (raw || '').trim();
+    const digits = cleaned.replace(/\D/g, '');
+    if (digits.length < 8) continue;
+    if (seen.has(digits)) continue;
+    seen.add(digits);
+    result.push(cleaned);
+  }
+  return result;
 }
 
-export function getTelephoneLink(value?: string | null): string {
-    const digits = internationalPhoneDigits(value);
-    return digits.length >= 10 && digits.length <= 15 ? `tel:+${digits}` : '';
+export function getTelephoneLink(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, '');
+  return `tel:${digits}`;
 }
 
-export function getWhatsAppLink(value?: string | null): string {
-    const digits = internationalPhoneDigits(value);
-    return digits.length >= 10 && digits.length <= 15 ? `https://wa.me/${digits}` : '';
-}
-
-export function validContactEmails(values?: Array<string | null | undefined> | null): string[] {
-    return Array.from(new Set(
-        (values || [])
-            .map((email) => email?.trim().toLowerCase() || '')
-            .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    ));
-}
-
-export function validContactPhones(values?: Array<string | null | undefined> | null): string[] {
-    return Array.from(new Set(
-        (values || [])
-            .map((phone) => phone?.trim() || '')
-            .filter((phone) => !!getTelephoneLink(phone))
-    ));
+export function getWhatsAppLink(phone: string, text?: string): string {
+  let digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 10 || digits.length === 11) {
+    digits = `55${digits}`;
+  }
+  const base = `https://wa.me/${digits}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }

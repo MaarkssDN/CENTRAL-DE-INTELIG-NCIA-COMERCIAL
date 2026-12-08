@@ -1,63 +1,49 @@
-import { Repository } from '../domain/Repository';
+import type { Repository } from '../domain/Repository.js';
 
-/**
- * Repositórios de listagem paginada e filtrada usados pelas features de CRM
- * (Company/Lead/Contact) seguem esse contrato adicional além do `Repository<T>`
- * genérico de `shared/domain/Repository`. Cada domínio tem seu próprio segundo
- * parâmetro de filtro (`query`, `status`, etc.), por isso ele é tipado como
- * `string | undefined` de forma genérica.
- */
-export interface FilterablePaginatedRepository<T> {
-    findAllWithFilters(
-        organizationId: string,
-        filter?: string,
-        page?: number,
-        limit?: number
-    ): Promise<{ data: T[]; meta: unknown }>;
-}
+export class BaseUseCases<T, R extends Repository<T>> {
+  protected readonly repository: R;
 
-/** Contrato mínimo de repositório exigido pelo `BaseUseCases`. */
-export type CrudRepository<T> = Repository<T> & FilterablePaginatedRepository<T>;
+  constructor(repository: R) {
+    this.repository = repository;
+  }
 
-/**
- * Base genérica para Use Cases de CRUD escopados por `organizationId`.
- *
- * Extraída do ARCH-007: `CompanyUseCases`, `LeadUseCases` e `ContactUseCases`
- * duplicavam a mesma lógica de create/findById/findAll paginado/update/delete.
- * Esta classe concentra apenas essa parte 100% idêntica entre os três; toda
- * lógica específica de domínio (validação com zod, side effects como
- * enfileirar enriquecimento, exportações, etc.) permanece nas subclasses, que
- * expõem seus próprios métodos públicos com nomes de domínio (ex:
- * `findCompanies`, `createLead`) delegando para os métodos protegidos daqui.
- *
- * Não segue o pipeline `UseCase`/`Result`/`Either` de `shared/application/base`
- * porque esses três Use Cases hoje lançam exceções diretamente e retornam
- * dados "crus" — é isso que os Controllers (`CompanyController`,
- * `LeadController`, `ContactController`) esperam. Migrar para o pipeline
- * Result/Either mudaria o contrato observado pelos controllers e não faz
- * parte do escopo desta refatoração (ARCH-007 é sobre duplicação de CRUD, não
- * sobre adotar CQRS nessas features).
- */
-export abstract class BaseUseCases<T, TRepository extends CrudRepository<T> = CrudRepository<T>> {
-    protected constructor(protected readonly repository: TRepository) {}
-
-    protected async findAll(organizationId: string, filter?: string, page: number = 1, limit: number = 50) {
-        return this.repository.findAllWithFilters(organizationId, filter, page, limit);
+  async findAll(
+    organizationId: string,
+    query?: string,
+    page: number = 1,
+    limit: number = 50,
+  ): Promise<{ data: T[]; meta: unknown }> {
+    if (!this.repository.findAllWithFilters) {
+      throw new Error('findAllWithFilters not implemented on repository');
     }
+    return this.repository.findAllWithFilters(organizationId, query, page, limit);
+  }
 
-    protected async findById(organizationId: string, id: string): Promise<T | null> {
-        return this.repository.findById!(organizationId, id);
+  async findById(organizationId: string, id: string): Promise<T | null> {
+    if (!this.repository.findById) {
+      throw new Error('findById not implemented on repository');
     }
+    return this.repository.findById(organizationId, id);
+  }
 
-    protected async create(organizationId: string, data: Partial<T> | Record<string, unknown>): Promise<T> {
-        return this.repository.create!(organizationId, data);
+  async create(organizationId: string, data: Partial<T> | Record<string, unknown>): Promise<T> {
+    if (!this.repository.create) {
+      throw new Error('create not implemented on repository');
     }
+    return this.repository.create(organizationId, data);
+  }
 
-    protected async update(organizationId: string, id: string, data: Partial<T> | Record<string, unknown>): Promise<T> {
-        return this.repository.update!(organizationId, id, data);
+  async update(organizationId: string, id: string, data: Partial<T> | Record<string, unknown>): Promise<T> {
+    if (!this.repository.update) {
+      throw new Error('update not implemented on repository');
     }
+    return this.repository.update(organizationId, id, data);
+  }
 
-    protected async delete(organizationId: string, id: string): Promise<T | void> {
-        return this.repository.delete!(organizationId, id);
+  async delete(organizationId: string, id: string): Promise<T | void> {
+    if (!this.repository.delete) {
+      throw new Error('delete not implemented on repository');
     }
+    return this.repository.delete(organizationId, id);
+  }
 }

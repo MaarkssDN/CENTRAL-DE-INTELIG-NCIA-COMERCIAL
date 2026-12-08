@@ -124,12 +124,12 @@ export const Logo: React.FC<LogoProps> = ({
       </div>
       <div className="flex flex-col leading-none">
         <div className="font-display font-bold tracking-tight text-base flex items-baseline gap-1">
-          <span className="text-ink">BIRTH</span>
-          <span className="text-[#00D4FF]">HUB</span>
-          <span className="text-[#FFC107] font-mono text-xs font-bold">360°</span>
+          <span className="text-[var(--color-title)]">BIRTH</span>
+          <span className="text-[#2A9D8F]">HUB</span>
+          <span className="text-[#E76F51] font-mono text-xs font-bold">360°</span>
         </div>
         {subtitle && (
-          <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-ink-2 mt-0.5">
+          <span data-subtitle="true" className="text-[9px] font-mono uppercase tracking-[0.14em] text-[var(--color-subtitle)] mt-0.5">
             {subtitle}
           </span>
         )}

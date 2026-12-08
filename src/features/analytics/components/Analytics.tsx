@@ -37,13 +37,16 @@ const FUNNEL_RAMP = ['#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#18
 function StatTile({ label, value, hint, tone }: {
     label: string; value: string; hint?: string; tone?: 'good' | 'critical';
 }) {
-    const toneClass = tone === 'good' ? 'text-[#0ca30c]' : tone === 'critical' ? 'text-[#d03b3b]' : 'text-ink';
+    const toneClass = tone === 'good'
+        ? 'text-[#1B7A6E] dark:text-[#2A9D8F]'
+        : tone === 'critical'
+            ? 'text-[#C24E33] dark:text-[#E76F51]'
+            : 'text-[var(--color-title)]';
     return (
         <Card variant="stat" padding="sm">
-            <p className="text-[11px] uppercase tracking-wide text-ink-2 font-semibold">{label}</p>
-            {/* Figuras proporcionais (sem tabular-nums) em número de destaque, conforme o guia. */}
+            <p data-subtitle="true" className="text-[11px] uppercase tracking-wide text-[var(--color-subtitle)] font-semibold">{label}</p>
             <p className={`text-2xl font-black mt-1 ${toneClass}`}>{value}</p>
-            {hint && <p className="text-[11px] text-ink-2 mt-0.5">{hint}</p>}
+            {hint && <p data-subtitle="true" className="text-[11px] text-[var(--color-subtitle)] mt-0.5">{hint}</p>}
         </Card>
     );
 }
@@ -57,11 +60,11 @@ function TableTwin({ open, rows, headers }: {
         <div className="mt-3 overflow-x-auto">
             <table className="w-full text-xs">
                 <thead>
-                    <tr className="text-ink-2 border-b border-line">
+                    <tr className="text-[var(--color-subtitle)] border-b border-line">
                         {headers.map((h) => <th key={h} className="text-left font-semibold py-1.5 pr-4">{h}</th>)}
                     </tr>
                 </thead>
-                <tbody className="text-ink-2 [font-variant-numeric:tabular-nums]">
+                <tbody className="text-ink [font-variant-numeric:tabular-nums]">
                     {rows.map((row, i) => (
                         <tr key={i} className="border-b border-line">
                             {row.map((cell, j) => <td key={j} className="py-1.5 pr-4">{cell}</td>)}
@@ -82,14 +85,14 @@ function ChartCard({ title, subtitle, children, tableHeaders, tableRows }: {
         <Card padding="sm">
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
-                    <h3 className="text-sm font-bold text-ink">{title}</h3>
-                    {subtitle && <p className="text-[11px] text-ink-2">{subtitle}</p>}
+                    <h3 className="text-sm font-bold text-[var(--color-title)]">{title}</h3>
+                    {subtitle && <p data-subtitle="true" className="text-[11px] text-[var(--color-subtitle)]">{subtitle}</p>}
                 </div>
                 <button
                     onClick={() => setShowTable((v) => !v)}
                     aria-pressed={showTable}
                     title="Ver como tabela"
-                    className="p-1.5 rounded-lg text-ink-2 hover:text-ink hover:bg-surface-2 transition-colors shrink-0"
+                    className="p-1.5 rounded-lg text-[var(--color-subtitle)] hover:text-[var(--color-title)] hover:bg-surface-2 transition-colors shrink-0"
                 >
                     <Table2 className="w-4 h-4" />
                 </button>

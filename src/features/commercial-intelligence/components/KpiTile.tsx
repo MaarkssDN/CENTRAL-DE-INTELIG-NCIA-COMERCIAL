@@ -17,15 +17,19 @@ interface KpiTileProps {
  * visual #3/#4 da constituição). `onClick` opcional habilita drill-down (seção 29).
  */
 export function KpiTile({ label, value, hint, tone = 'neutral', metricKey, onClick }: KpiTileProps) {
-    const toneClass = tone === 'good' ? 'text-[#0ca30c]' : tone === 'critical' ? 'text-[#d03b3b]' : 'text-ink';
+    const toneClass = tone === 'good'
+        ? 'text-[#1B7A6E] dark:text-[#2A9D8F]'
+        : tone === 'critical'
+            ? 'text-[#C24E33] dark:text-[#E76F51]'
+            : 'text-[var(--color-title)]';
     const body = (
         <>
             <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] uppercase tracking-wide text-ink-2 font-semibold">{label}</p>
+                <p data-subtitle="true" className="text-[11px] uppercase tracking-wide text-[var(--color-subtitle)] font-semibold">{label}</p>
                 {metricKey && <MetricInfo metricKey={metricKey} />}
             </div>
             <p className={`text-2xl font-black mt-1 [font-variant-numeric:tabular-nums] ${toneClass}`}>{value}</p>
-            {hint && <p className="text-[11px] text-ink-2 mt-0.5">{hint}</p>}
+            {hint && <p data-subtitle="true" className="text-[11px] text-[var(--color-subtitle)] mt-0.5">{hint}</p>}
         </>
     );
 

@@ -13,18 +13,33 @@ export function CnpjResultCard({
     const isActive = d.situacaoCadastral?.toUpperCase() === 'ATIVA';
 
     return (
-        <div className="bg-surface rounded-2xl border border-line shadow-sm p-6 sm:p-8 space-y-6">
+        <div
+            data-window-card="true"
+            className="bg-surface rounded-[8px] border border-line shadow-card overflow-hidden"
+        >
+            <div className="flex items-center p-[9px]" aria-hidden="true">
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ff605c]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ffbd44]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#00ca4e]" />
+                </div>
+            </div>
+            <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 space-y-6">
             <div className="flex items-start justify-between flex-wrap gap-4">
                 <div>
                     <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-black text-2xl text-ink">{d.tradeName}</h3>
+                        <h3 className="font-black text-2xl text-[var(--color-title)]">{d.tradeName}</h3>
                         <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isActive ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}`}>
                             <ShieldCheck size={10} /> {d.situacaoCadastral}
                         </span>
                     </div>
-                    <p className="text-sm text-ink-2">{d.legalName} · {result.cnpj}</p>
+                    <p data-subtitle="true" className="text-sm text-[var(--color-subtitle)]">{d.legalName} · {result.cnpj}</p>
                 </div>
-                <span className="flex items-center gap-1.5 bg-info/10 text-info px-3 py-1.5 rounded-full text-xs font-bold">
+                <span className="flex items-center gap-1.5 bg-brand/15 text-[var(--color-title)] border border-brand/35 px-3 py-1.5 rounded-full text-xs font-bold">
                     <CheckCircle2 size={12} /> ✅ Dados oficiais — Receita Federal
                 </span>
             </div>
@@ -79,6 +94,7 @@ export function CnpjResultCard({
                         {isPromoting ? '⏳ Adicionando...' : '➕ Adicionar ao CRM como Lead'}
                     </button>
                 )}
+            </div>
             </div>
         </div>
     );

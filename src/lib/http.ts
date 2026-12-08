@@ -1,44 +1,50 @@
 export class HttpTimeoutError extends Error {
-    constructor(public readonly timeoutMs: number) {
-        super(`A requisição externa excedeu ${timeoutMs}ms`);
-        this.name = 'HttpTimeoutError';
-    }
+  public readonly timeoutMs: number;
+  constructor(message = 'Request timed out', timeoutMs = 10000) {
+    super(message);
+    this.name = 'HttpTimeoutError';
+    this.timeoutMs = timeoutMs;
+  }
+}
+
+export async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label = 'operation'): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new HttpTimeoutError(`Timeout (${timeoutMs}ms) while awaiting ${label}`, timeoutMs));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function fetchWithTimeout(
-    input: string | URL | Request,
-    init: RequestInit = {},
-    timeoutMs = 10_000
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 10000,
 ): Promise<Response> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
-    const signal = init.signal
-        ? AbortSignal.any([init.signal, controller.signal])
-        : controller.signal;
-
-    try {
-        return await fetch(input, { ...init, signal });
-    } catch (error) {
-        if (controller.signal.aborted) throw new HttpTimeoutError(timeoutMs);
-        throw error;
-    } finally {
-        clearTimeout(timeout);
+  const controller = new AbortController();
+  const externalSignal = init.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (controller.signal.aborted && !externalSignal?.aborted) {
+      throw new HttpTimeoutError(`HTTP request timed out after ${timeoutMs}ms`, timeoutMs);
     }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+  }
 }
-
-/**
- * Aplica um timeout a qualquer Promise que não aceite AbortSignal (ex: chamadas de SDKs de
- * terceiros que fazem fetch internamente sem expor essa opção). Diferente de fetchWithTimeout,
- * isto não cancela a operação original — só para de esperar por ela, para o chamador poder tratar
- * como falha em vez de travar indefinidamente.
- */
-export function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new HttpTimeoutError(timeoutMs)), timeoutMs);
-        promise.then(
-            (value) => { clearTimeout(timer); resolve(value); },
-            (error) => { clearTimeout(timer); reject(error); },
-        );
-    });
-}
-

@@ -43,12 +43,27 @@ export function CandidateCard({
     const [chatTarget, setChatTarget] = useState<{ phone: string; name: string } | null>(null);
 
     return (
-        <div className="bg-surface p-6 rounded-2xl border border-line hover:border-brand/40 transition-all shadow-sm group">
+        <div
+            data-window-card="true"
+            className="bg-surface rounded-[8px] border border-line hover:border-brand/60 transition-all shadow-card group overflow-hidden"
+        >
+            <div className="flex items-center p-[9px]" aria-hidden="true">
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ff605c]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#ffbd44]" />
+                </div>
+                <div className="px-[4px] py-0">
+                    <span className="inline-block items-center w-[10px] h-[10px] p-[1px] rounded-full bg-[#00ca4e]" />
+                </div>
+            </div>
+            <div className="px-6 pb-6 pt-1">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="mt-1 mr-3"><input type="checkbox" className="rounded border-line text-brand focus:ring-brand w-5 h-5 cursor-pointer" checked={isSelected} onChange={onToggleSelect} /></div>
                 <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <h3 className="font-black text-lg text-ink group-hover:text-brand transition-colors">{candidate.tradeName}</h3>
+                        <h3 className="font-black text-lg text-[var(--color-title)] group-hover:text-[var(--color-subtitle)] transition-colors">{candidate.tradeName}</h3>
                         <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${finalScore >= 75 ? 'bg-success/15 text-success' : finalScore >= 45 ? 'bg-info/15 text-info' : 'bg-atlas-yellow/20 text-atlas-yellow'}`}>
                             <TrendingUp size={10} /> Fit {finalScore}% {isEstimate && '(estimado)'}
                         </div>
@@ -263,6 +278,7 @@ export function CandidateCard({
                     onClose={() => setChatTarget(null)}
                 />
             )}
+            </div>
         </div>
     );
 }

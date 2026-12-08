@@ -9,15 +9,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Nota: as sombras rgba(255,86,24,...) abaixo continuam fixas na tonalidade da AtlasGR —
-        // parametrizar a opacidade delas por --brand exigiria um token RGB triplo separado
-        // (color-mix não compõe com rgba() arbitrário do Tailwind); ver DESIGN_QA_CENTRAL_ATLASGR.md.
-        default: "bg-gradient-to-r from-brand to-brand-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-6px_rgba(255,86,24,0.55)] hover:brightness-110 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_26px_-6px_rgba(255,86,24,0.7)]",
-        destructive: "bg-red-500 text-white shadow-sm hover:bg-red-500/90",
-        outline: "border border-line bg-surface shadow-sm hover:bg-surface-2 hover:text-ink",
-        secondary: "bg-surface-2 text-ink shadow-sm hover:bg-surface-2/70",
-        ghost: "hover:bg-surface-2 hover:text-ink",
-        link: "text-brand underline-offset-4 hover:underline",
+        default: "bg-gradient-to-r from-[#2A9D8F] to-[#E76F51] text-[#FEF8E8] shadow-[inset_0_1px_0_rgba(233,196,106,0.35),0_8px_20px_-6px_rgba(231,111,81,0.5)] hover:brightness-110",
+        destructive: "bg-[#E76F51] text-[#FEF8E8] shadow-sm hover:bg-[#E76F51]/90",
+        outline: "border border-line bg-surface text-[var(--color-title)] shadow-sm hover:bg-surface-2 hover:border-brand",
+        secondary: "bg-surface-2 text-[var(--color-subtitle)] shadow-sm hover:brightness-95",
+        ghost: "text-[var(--color-subtitle)] hover:bg-surface-2 hover:text-[var(--color-title)]",
+        link: "text-[var(--color-title)] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
