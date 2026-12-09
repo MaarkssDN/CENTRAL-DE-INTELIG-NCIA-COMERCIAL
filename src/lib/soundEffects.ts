@@ -1,5 +1,18 @@
+type SoundName = 'click' | 'success' | 'error' | 'notification' | 'navigate' | 'focus' | 'toggle' | 'hover' | 'confirm' | 'typing' | (string & {});
+
+const SOUND_ENABLED_KEY = 'birthhub360_sound_enabled';
+
+let soundEnabled = (() => {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(SOUND_ENABLED_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+})();
+
 function playTone(freq: number, duration = 0.08, type: OscillatorType = 'sine', volume = 0.05) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !soundEnabled) return;
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
@@ -20,6 +33,42 @@ function playTone(freq: number, duration = 0.08, type: OscillatorType = 'sine', 
 }
 
 export const SoundFX = {
+  isEnabled: () => soundEnabled,
+  setEnabled: (enabled: boolean) => {
+    soundEnabled = enabled;
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(SOUND_ENABLED_KEY, String(enabled));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  },
+  play: (name: SoundName) => {
+    switch (name) {
+      case 'success':
+        SoundFX.playSuccess();
+        break;
+      case 'error':
+        SoundFX.playError();
+        break;
+      case 'notification':
+        SoundFX.playNotification();
+        break;
+      case 'navigate':
+        playTone(620, 0.06, 'sine', 0.025);
+        break;
+      case 'focus':
+      case 'hover':
+        playTone(440, 0.035, 'sine', 0.015);
+        break;
+      case 'toggle':
+      case 'click':
+      default:
+        SoundFX.playClick();
+        break;
+    }
+  },
   playClick: () => playTone(520, 0.05, 'sine', 0.03),
   playSuccess: () => {
     playTone(587.33, 0.09, 'sine', 0.04);

@@ -1,49 +1,71 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-type Theme = 'dark' | 'light';
+type ThemeMode = 'dark' | 'light';
 
 interface ThemeContextType {
-  theme: Theme;
+  theme: ThemeMode;
   toggleTheme: () => void;
-  setTheme: (theme: Theme) => void;
+  setTheme: (mode: ThemeMode) => void;
+  setThemeMode: (mode: ThemeMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('atlas_theme') || localStorage.getItem('birthhub_theme');
-    return (saved as Theme) || 'dark';
-  });
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+
+  try {
+    const savedTheme =
+      window.localStorage.getItem('birthhub360_theme') ||
+      window.localStorage.getItem('birthhub_theme') ||
+      window.localStorage.getItem('atlas_theme');
+    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light';
+  } catch (error) {
+    console.error('Não foi possível carregar a preferência de tema salva.', error);
+    return 'light';
+  }
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(theme);
+    try {
+      window.localStorage.setItem('birthhub360_theme', theme);
+      window.localStorage.setItem('birthhub_theme', theme);
+    } catch (error) {
+      console.error('Não foi possível salvar a preferência de tema.', error);
+    }
+    const root = document.documentElement;
     root.dataset.theme = theme;
-    localStorage.setItem('atlas_theme', theme);
-    localStorage.setItem('birthhub_theme', theme);
+    root.classList.toggle('light', theme === 'light');
+    root.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   const toggleTheme = () => {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  const setThemeMode = (mode: ThemeMode) => {
+    setThemeState(mode);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: setThemeMode, setThemeMode }}>
       {children}
     </ThemeContext.Provider>
   );
-};
+}
 
-export const useTheme = () => {
+export function useTheme() {
   const context = useContext(ThemeContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return context;
-};
+}
+
+export function useOptionalTheme() {
+  return useContext(ThemeContext);
+}

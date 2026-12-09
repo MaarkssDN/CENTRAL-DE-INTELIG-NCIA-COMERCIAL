@@ -4,7 +4,7 @@ import {
     Search, CornerDownLeft, ArrowUp, ArrowDown, Building2, Users, Activity,
     FileBarChart, Bot, Loader2,
 } from 'lucide-react';
-import type { TabType } from '../layout/tabMeta';
+import type { TabNavIcon, TabType } from '../layout/tabMeta';
 import { TAB_META } from '../layout/tabMeta';
 import { api } from '../../lib/api';
 import type { Company, Contact, PaginatedResponse } from '../../types';
@@ -15,7 +15,7 @@ type ResultItem = {
     group: 'Ações rápidas' | 'Navegar' | 'Empresas' | 'Decisores';
     label: string;
     sublabel?: string;
-    icon: ComponentType<{ className?: string; size?: number }>;
+    icon: TabNavIcon | ComponentType<{ className?: string; size?: number }>;
     onSelect: () => void;
 };
 

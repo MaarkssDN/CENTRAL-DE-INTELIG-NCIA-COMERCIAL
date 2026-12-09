@@ -1,35 +1,44 @@
-/* eslint-disable react-refresh/only-export-components */
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "../../lib/utils"
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '../../lib/utils.js';
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg",
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-[-0.011em] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
   {
     variants: {
       variant: {
-        default: "bg-surface-2 text-ink-2 focus:ring-white/30",
-        success: "bg-success/15 text-success focus:ring-success/40",
-        warning: "bg-warning/15 text-warning focus:ring-warning/40",
-        danger: "bg-danger/15 text-danger focus:ring-danger/40",
-        info: "bg-info/15 text-info focus:ring-info/40",
-        neon: "bg-brand/15 text-brand focus:ring-brand/40",
-        gradient: "bg-gradient-to-r from-brand to-white text-slate-950 font-black shadow-[0_0_12px_-2px_rgba(255,86,24,0.6)] focus:ring-brand/40",
-        outline: "border border-line text-ink-2 focus:ring-white/30",
+        default: 'border-line bg-surface-2',
+        secondary: 'border-line bg-surface',
+        destructive: 'border-line bg-[color:color-mix(in_srgb,var(--critical)_10%,var(--surface))]',
+        danger: 'border-line bg-[color:color-mix(in_srgb,var(--critical)_10%,var(--surface))]',
+        outline: 'border-line bg-transparent',
+        success: 'border-line bg-[color:color-mix(in_srgb,var(--ok)_10%,var(--surface))]',
+        warning: 'border-line bg-[color:color-mix(in_srgb,var(--warn)_12%,var(--surface))]',
+        info: 'border-line bg-[color:color-mix(in_srgb,var(--info)_9%,var(--surface))]',
+        holographic: 'border-line bg-surface-2',
+        neon: 'border-line bg-surface-2',
+        gradient: 'border-transparent bg-brand text-on-brand',
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: 'default',
     },
-  }
-)
+  },
+);
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
-
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant, className }))} {...props} />
+    VariantProps<typeof badgeVariants> {
+  dot?: boolean;
 }
 
-export { Badge, badgeVariants }
+function Badge({ className, variant, dot, children, ...props }: BadgeProps) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {dot && <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+      {children}
+    </div>
+  );
+}
+
+export { Badge, badgeVariants };

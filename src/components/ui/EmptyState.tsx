@@ -1,6 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Button } from './Button';
+import type React from 'react';
+import { Button } from './Button.js';
 
 interface EmptyStateProps {
   title: string;
@@ -10,27 +11,38 @@ interface EmptyStateProps {
   icon?: React.ReactNode;
 }
 
-export function EmptyState({
-  title,
-  description,
-  actionLabel,
-  onAction,
-  icon
-}: EmptyStateProps) {
+export function EmptyState({ title, description, actionLabel, onAction, icon }: EmptyStateProps) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col items-center justify-center p-12 text-center glass-card rounded-card-lg border border-line my-6 bg-surface"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="relative my-6 flex flex-col items-center justify-center overflow-hidden rounded-card border border-line bg-surface p-12 text-center shadow-card"
     >
-      <div className="w-16 h-16 rounded-card bg-brand/15 flex items-center justify-center text-[var(--color-title)] mb-4 shadow-lg border border-line">
-        {icon || <Sparkles className="w-8 h-8 animate-pulse text-[var(--color-title)]" />}
+      {/* Ícone puramente decorativo — o título/descrição já carregam a informação
+          (evita anúncio redundante por leitor de tela). */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mb-4 grid h-12 w-12 place-items-center rounded-full bg-[color:color-mix(in_srgb,var(--ink)_4%,var(--surface))] text-ink ring-1 ring-line"
+      >
+        {icon || <Sparkles className="h-5 w-5" strokeWidth={1.5} />}
       </div>
-      <h3 className="text-xl font-bold text-[var(--color-title)] mb-2">{title}</h3>
-      <p data-subtitle="true" className="text-[var(--color-subtitle)] max-w-md mb-6 text-sm leading-relaxed">{description}</p>
+
+      <h3 className="relative z-10 mb-2 font-display text-xl font-semibold tracking-[-0.02em] text-ink">
+        {title}
+      </h3>
+      <p className="relative z-10 text-ink-2 max-w-md mb-6 text-sm leading-relaxed">
+        {description}
+      </p>
+
       {actionLabel && onAction && (
-        <Button onClick={onAction} variant="default" className="cursor-pointer">
+        <Button
+          onClick={onAction}
+          variant="primary"
+          className="relative z-10 cursor-pointer text-xs font-bold"
+        >
           {actionLabel}
         </Button>
       )}

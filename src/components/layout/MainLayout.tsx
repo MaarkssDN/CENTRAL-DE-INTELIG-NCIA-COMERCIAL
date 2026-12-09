@@ -1,79 +1,94 @@
-import { ReactNode, useEffect, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Sidebar } from './Sidebar';
-import { AppTopbar } from './AppTopbar';
-import { TabType } from './tabMeta';
-import { Toaster } from '../ui/Toaster';
-import { AtlasChatbotTrigger } from '../ui/AtlasChatbotTrigger';
-import { VoiceCommandWidget } from '../ui/VoiceCommandWidget';
-import { CommandPalette } from '../ui/CommandPalette';
-import { motion } from 'framer-motion';
 import { useNavigationBusBridge } from '../../hooks/useNavigationBusBridge';
+import { SkipLink } from '../a11y/index';
+import { AtlasChatbotTrigger } from '../ui/AtlasChatbotTrigger';
+import { CommandPalette } from '../ui/CommandPalette';
+import { DataFlowLines } from '../ui/DataFlowLines';
+import { Toaster } from '../ui/Toaster';
+import { VoiceCommandWidget } from '../ui/VoiceCommandWidget';
+import { AppTopbar } from './AppTopbar';
+import { useNavigationState } from './hooks/useNavigationState';
+import { MobileNavDrawer } from './MobileNavDrawer';
+import { getActiveModuleId } from './moduleRegistry';
+import { getModuleTheme } from './moduleThemes';
+import { OfflineBanner } from './OfflineBanner';
+import { PageTransition } from './PageTransition';
+import { deriveActiveTabFromPath } from './settingsPillarNav';
+import { Sidebar } from './Sidebar';
+import type { TabType } from './tabMeta';
 
 interface MainLayoutProps {
   children: ReactNode;
+  activeTab?: string;
 }
 
-export function MainLayout({ children }: MainLayoutProps) {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const location = useLocation();
+export function MainLayout({ children, activeTab: activeTabProp }: MainLayoutProps) {
+  const { mobileNavOpen, toggleMobileNav, closeMobileNav } = useNavigationState();
   useNavigationBusBridge();
 
-  const activeTab = (location.pathname.split('/')[2] as TabType) || 'dashboard';
+  const { pathname } = useLocation();
+  const activeTab = activeTabProp ?? deriveActiveTabFromPath(pathname);
+  const activeModuleId = getActiveModuleId(pathname);
+  const activeModuleTheme = getModuleTheme(activeModuleId);
 
-  useEffect(() => {
-    setMobileNavOpen(false);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!mobileNavOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileNavOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileNavOpen]);
+  const domainAccent =
+    /forecast|revenue|dashboard|analytics|pipeline|performance|metas|predictability/.test(activeTab)
+      ? 'gold'
+      : /copiloto|ai-suite|aisuite|agent|ai-hub|intelligence/.test(activeTab)
+        ? 'iris'
+        : /prospect|market-intelligence|commercial_intelligence/.test(activeTab)
+          ? 'cyan'
+          : /automation|cadence/.test(activeTab)
+            ? 'iris'
+            : /voice|call|engagement/.test(activeTab)
+              ? 'pink'
+              : 'blue';
 
   return (
-    <div className="h-screen w-full flex flex-col bg-bg text-ink font-sans overflow-hidden relative transition-colors duration-500">
-      {/* Ambient Background Glow */}
-      <div className="absolute inset-0 flex z-0 overflow-hidden pointer-events-none bg-bg">
-        <div className="absolute -top-32 -right-32 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30 bg-[#2A9D8F]/20" />
-        <div className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full blur-[110px] opacity-25 bg-[#E76F51]/15" />
-      </div>
+    <div className="relative flex flex-col h-screen h-[100dvh] w-full overflow-hidden bg-bg font-sans text-ink antialiased selection:bg-brand selection:text-on-brand">
+      <SkipLink />
+      <OfflineBanner />
 
-      <div className="relative z-10 flex h-full w-full">
-        <Sidebar
-          activeTab={activeTab}
-          mobileOpen={mobileNavOpen}
-          onCloseMobile={() => setMobileNavOpen(false)}
+      <div className="relative flex flex-1 min-h-0 w-full overflow-hidden">
+        <Sidebar activeTab={activeTab as TabType} />
+
+        <MobileNavDrawer
+          isOpen={mobileNavOpen}
+          onClose={closeMobileNav}
+          activeTab={activeTab as TabType}
         />
-        {mobileNavOpen && (
-          <div
-            className="fixed inset-0 z-30 bg-ink/50 backdrop-blur-sm lg:hidden"
-            onClick={() => setMobileNavOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-        <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-          <AppTopbar activeTab={activeTab} onOpenMobileNav={() => setMobileNavOpen(true)} />
-          <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-transparent">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="flex-1 flex flex-col min-h-0 overflow-hidden"
-            >
-              {children}
-            </motion.div>
+
+        <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
+          <AppTopbar onOpenMobileNav={toggleMobileNav} activeTab={activeTab as TabType} />
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="relative flex-1 flex flex-col min-h-0 overflow-y-auto outline-none"
+            data-module={activeModuleId}
+            data-accent={domainAccent}
+            data-page-accent={domainAccent}
+            style={
+              {
+                '--page-accent': `var(--color-heading-${domainAccent})`,
+                '--module-primary': activeModuleTheme.primaryColor,
+                '--module-accent': activeModuleTheme.accentColor,
+                '--module-gradient': activeModuleTheme.gradient,
+                '--module-glow': activeModuleTheme.hoverGlow,
+              } as CSSProperties
+            }
+          >
+            <DataFlowLines />
+            <PageTransition id={pathname}>{children}</PageTransition>
           </main>
-          <Toaster />
-          <VoiceCommandWidget />
-          <AtlasChatbotTrigger />
-          <CommandPalette />
         </div>
       </div>
+
+      <VoiceCommandWidget />
+      <AtlasChatbotTrigger />
+      <CommandPalette />
+      <Toaster />
     </div>
   );
 }

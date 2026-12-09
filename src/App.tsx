@@ -72,6 +72,7 @@ function AppLayout() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route index element={<SinglePageDashboard />} />
+          <Route path="dashboard" element={<SinglePageDashboard />} />
           <Route path="prospect" element={<ProspectingHub />} />
           <Route path="crm" element={<CrmBoard />} />
           <Route path="intelligence" element={<IntelligenceHub />} />
